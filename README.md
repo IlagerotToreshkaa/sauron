@@ -1,80 +1,77 @@
 # Sauron — Multi-Band RF Threat Detection System
 
-**Статус:** фаза 1 — архитектура и план MVP. Код продуктовых модулей намеренно ещё не создан: по требованию сначала фиксируются архитектура, математические модели, интерфейсы и критерии приёмки.
+**Status:** phase 1 — architecture and MVP plan. The product modules are intentionally not written yet: by design the architecture, mathematical models, interfaces and acceptance criteria are fixed first.
 
-Система — **пассивная**: только приём и анализ радиочастотной обстановки. В ней нет генерации помех, передачи поддельных сигналов или управления передатчиками. Абстракция SDR не содержит TX-методов; это проверяется статически и на старте.
+Sauron is a **passive** system: it only receives and analyses the radio-frequency environment. It contains no jamming generation, no transmission of spoofed signals and no transmitter control. The SDR abstraction exposes no TX methods; this is checked statically and at start-up.
 
-## Документы фазы 1
+> Русская версия: [README.ru.md](README.ru.md)
 
-| # | Документ | Содержание |
+## Phase 1 documents
+
+| # | Document | Contents |
 |---|---|---|
-| 1 | [Архитектура системы](docs/01_system_architecture.md) | блок-схема, слои, поток 14 шагов, частотный план, 24 ГГц как priority zone |
-| 2 | [Аппаратная архитектура](docs/02_hardware_architecture.md) | тракты Ku/K/2.4/GNSS, downconverter, таблица оборудования, совместимость, расчёты |
-| 3 | [Алгоритм сканирования](docs/03_scan_algorithm.md) | state machine, планировщик, бюджет цикла, adaptive retry без остановки |
-| 4 | [Математические модели](docs/04_detection_models.md) | PSD/CFAR, Jamming, RF Spoofing Indicators, GNSS Spoofing, fusion, метрики |
-| 5 | [Структура ПО](docs/05_software_structure.md) | пакеты, интерфейсы, конфигурация, SQLite, потоки, Simulation Mode, тесты |
-| 6 | [План MVP](docs/06_mvp_plan.md) | этапы, критерии приёмки, матрица сценариев, риски, порядок модулей |
+| 1 | [System architecture](docs/en/01_system_architecture.md) | block diagram, layers, the 14-step flow, frequency plan, 24 GHz as a priority zone |
+| 2 | [Hardware architecture](docs/en/02_hardware_architecture.md) | Ku/K/2.4/GNSS chains, downconverter, equipment table, compatibility, calculations |
+| 3 | [Scan algorithm](docs/en/03_scan_algorithm.md) | state machine, scheduler, cycle budget, adaptive retry without stopping |
+| 4 | [Detection models](docs/en/04_detection_models.md) | PSD/CFAR, jamming, RF spoofing indicators, GNSS spoofing, fusion, metrics |
 
-## Диаграммы
+Documents 5 (software structure) and 6 (MVP plan) are planned; the package layout below already reflects the intended structure.
 
-- [Блок-схема системы](docs/diagrams/system_architecture.png) · [SVG](docs/diagrams/system_architecture.svg)
-- [Бюджет последовательного цикла](docs/diagrams/scan_cycle.png) · [SVG](docs/diagrams/scan_cycle.svg)
-- [Лестница доказательств](docs/diagrams/decision_ladder.png) · [SVG](docs/diagrams/decision_ladder.svg)
+## Diagrams
 
-![Архитектура](docs/diagrams/system_architecture.png)
+- [System block diagram](docs/diagrams/system_architecture.png) · [SVG](docs/diagrams/system_architecture.svg)
+- [Sequential cycle budget](docs/diagrams/scan_cycle.png) · [SVG](docs/diagrams/scan_cycle.svg)
+- [Evidence ladder](docs/diagrams/decision_ladder.png) · [SVG](docs/diagrams/decision_ladder.svg)
 
-## Ключевые решения
+![Architecture](docs/diagrams/system_architecture.png)
 
-1. **Четыре направления, а не пять.** 24 ГГц — `priority_zone` внутри K-band (18–27 ГГц), с отдельным профилем, порогами и журналом, но без создания непересекающегося «пятого диапазона».
-2. **Заявленная частота ≠ подтверждённое покрытие.** Каждая плитка получает `CoverageAttestation` только после readback, проверки LO lock, шума, зеркального канала, NF и sample rate. Состояние `TUNED_UNVERIFIED` не допускается в план сканирования как «покрытие».
-3. **Разные пороги для разных диапазонов.** У Ku, K, 24 ГГц, 2.4 ГГц и GNSS — собственные baseline, Pfa, признаки, ML-модели и журналы.
-4. **Подтверждение — отдельный уровень.** Рост мощности → `ELEVATED_POWER`; изменение спектра → `SPECTRAL_CHANGE`; одиночный RF-признак → `SPOOFING_INDICATORS`; `JAMMING_CONFIRMED` и `GNSS_SPOOFING_CONFIRMED` требуют независимых групп evidence и persistence.
-5. **Сканирование не останавливается.** Повторное сканирование ограничено token bucket (≤20% бюджета цикла); mandatory-слоты диапазонов резервируются всегда.
-6. **Simulation Mode — first-class.** Те же интерфейсы `SDRDevice`/`GNSSReceiver`, синтетический IQ, scenario player, ground truth; CI и демонстрация без hardware.
+## Key decisions
 
-## Replay-анализатор IQ (реализовано)
+1. **Four directions, not five.** 24 GHz is a `priority_zone` inside the K-band (18–27 GHz), with its own profile, thresholds and log, but without creating a disjoint "fifth band".
+2. **A declared frequency is not a confirmed coverage.** Each tile receives a `CoverageAttestation` only after readback, LO lock check, noise check, image-channel check, NF and sample rate. The `TUNED_UNVERIFIED` state is never accepted into the scan plan as "coverage".
+3. **Different thresholds for different bands.** Ku, K, 24 GHz, 2.4 GHz and GNSS each have their own baseline, Pfa, indicators, ML models and logs.
+4. **Confirmation is a separate level.** Power growth → `ELEVATED_POWER`; spectrum change → `SPECTRAL_CHANGE`; a single RF indicator → `SPOOFING_INDICATORS`; `JAMMING_CONFIRMED` and `GNSS_SPOOFING_CONFIRMED` require independent evidence groups and persistence.
+5. **Scanning never stops.** Rescanning is bounded by a token bucket (≤20% of the cycle budget); mandatory band slots are always reserved.
+6. **Simulation Mode is first-class.** The same `SDRDevice`/`GNSSReceiver` interfaces, synthetic IQ, a scenario player and ground truth; CI and demos without hardware.
 
-Пакет `sauron/` + `analyzer.py` — replay-анализатор IQ-файлов (docs/01 §1.8, режим
-`replay`): детекция помех (РЭБ) S1/S2/S3 и GPS L1 C/A спуфинга P1/P2/P3 с
-fusion-вердиктом и отчётами. DSP-ядро — чистый NumPy + Pillow (без SciPy/Matplotlib),
-что соответствует ADR-007. Модели описаны в
-[docs/04_detection_models.md](docs/04_detection_models.md).
+## IQ replay analyser (implemented)
 
-### Запуск
+The `sauron/` package plus `analyzer.py` implement an IQ-file replay analyser (docs/01 §1.8, `replay` mode): jamming detection (EW) S1/S2/S3 and GPS L1 C/A spoofing P1/P2/P3 with a fusion verdict and reports. The DSP core is pure NumPy + Pillow (no SciPy, no Matplotlib), per ADR-007. The models are described in [docs/en/04_detection_models.md](docs/en/04_detection_models.md).
+
+### Usage
 
 ```bash
 python analyzer.py list-scenarios
 python analyzer.py synthesize gps_spoof --out gps_spoof.bin
 python analyzer.py analyze gps_spoof.bin --gps-prns 1 2 3 4 5 6 7 8
-python analyzer.py selfcheck      # проверка генератора C/A-кода
-python analyzer.py self-test      # 9 сценариев против ground truth
+python analyzer.py selfcheck      # C/A code generator check
+python analyzer.py self-test      # 9 scenarios against ground truth
 ```
 
-`analyze` по умолчанию ищет все 32 PRN; для скорости укажите `--gps-prns 1..8`.
-При `synthesize` рядом с IQ пишется sidecar JSON (`fs`, dtype, ground truth) —
-`analyze` подхватывает его автоматически, поэтому `--fs`/`--dtype` можно не задавать.
+By default `analyze` searches all 32 PRNs; for speed pass `--gps-prns 1..8`. `synthesize` writes a sidecar JSON next to the IQ file (fs, dtype, ground truth), and `analyze` picks it up automatically, so `--fs` / `--dtype` can be omitted.
 
-### Форматы IQ
+### IQ formats
 
-Сырой бинарник (`int8/16/32/float`, interleaved/planar, little/big endian), `.npy`,
-`.wav`, SigMF (`.sigmf-meta`). Сравнение с чистым baseline: `--baseline clean.bin`.
+Raw binary (`int8/16/32/float`, interleaved/planar, little/big endian), `.npy`, `.wav`, SigMF (`.sigmf-meta`). Compare against a clean baseline with `--baseline clean.bin`.
 
-### Структура пакета
+### Package layout
 
-| Модуль | Ответственность |
+| Module | Responsibility |
 |---|---|
-| `sauron/core.py` | контракты данных, claims, тиры S/P |
-| `sauron/iq_io.py` | загрузка IQ |
-| `sauron/dsp.py` | Welch PSD, спектрограмма, статистики, пики |
-| `sauron/jamming.py` | детектор помех S1/S2/S3 |
-| `sauron/gnss.py` | C/A-код, аквизиция, C/N0, спуфинг P1–P3 |
-| `sauron/fusion.py` | вердикт по доказательной лестнице |
-| `sauron/synthesize.py` | синтетические сценарии + ground truth |
-| `sauron/report.py`, `plot.py` | JSON / текст / графики (Pillow) |
-| `sauron/cli.py` | интерфейс командной строки |
+| `sauron/core.py` | data contracts, claims, S/P tiers |
+| `sauron/iq_io.py` | IQ loading |
+| `sauron/dsp.py` | Welch PSD, spectrogram, statistics, peaks |
+| `sauron/jamming.py` | S1/S2/S3 jamming detector |
+| `sauron/gnss.py` | C/A code, acquisition, C/N0, spoofing P1–P3 |
+| `sauron/fusion.py` | verdict over the evidence ladder |
+| `sauron/synthesize.py` | synthetic scenarios + ground truth |
+| `sauron/report.py`, `sauron/plot.py` | JSON / text / plots (Pillow) |
+| `sauron/cli.py` | command-line interface |
 
-## Следующий шаг
+## Next step
 
-Адаптеры живых источников (SoapySDR/UHD) и потоковый back-end (GNU Radio) для
-режимов `simulation`/`hardware`, затем `docs/05_software_structure.md` и
-`docs/06_mvp_plan.md` (структура ПО и критерии приёмки MVP).
+Live source adapters (SoapySDR/UHD) and a streaming back-end (GNU Radio) for the `simulation`/`hardware` modes, then documents 5 (software structure) and 6 (MVP acceptance criteria).
+
+## Citation
+
+See [CITATION.cff](CITATION.cff). Each release receives a DOI via Zenodo.

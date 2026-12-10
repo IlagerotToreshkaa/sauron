@@ -1,5 +1,7 @@
 # 1. Архитектура системы
 
+> English version: [docs/en/01_system_architecture.md](en/01_system_architecture.md)
+
 **Статус:** фаза 1 (design freeze). **Область:** пассивный многодиапазонный мониторинг RF-угроз.
 
 ## 1.1 Назначение и границы

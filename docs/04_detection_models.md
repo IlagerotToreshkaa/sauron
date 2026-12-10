@@ -1,5 +1,7 @@
 # 4. Модели детекции (replay-анализатор IQ)
 
+> English version: [docs/en/04_detection_models.md](en/04_detection_models.md)
+
 **Статус:** фаза 1 — реализовано в пакете `sauron/` (режим `replay`, docs/01 §1.8).
 Описывает математику, реализованную в `sauron/dsp.py`, `sauron/jamming.py`,
 `sauron/gnss.py`, `sauron/fusion.py`. DSP-ядро — чистый NumPy (ADR-007), без SciPy.
