@@ -1,0 +1,27 @@
+{
+  "jamming": {
+    "tone_min_db": 8.0,
+    "cw_max_bins": 12,
+    "elevated_threshold_dbfs": -18.0,
+    "elevated_min_db": 6.0,
+    "spectral_change_db": 3.0,
+    "pulse_thresh_db": 6.0,
+    "pulse_max_duty": 0.85,
+    "swept_min_span_frac": 0.15,
+    "swept_min_r2": 0.9,
+    "nperseg": 4096
+  },
+  "gnss": {
+    "prns": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+             17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32],
+    "doppler_range": 5000.0,
+    "doppler_step": 500.0,
+    "fine_step": 50.0,
+    "ms": 20,
+    "cn0_min_detect": 35.0,
+    "cn0_high_db": 60.0,
+    "cluster_hz": 50.0,
+    "min_cluster_prns": 3,
+    "many_strong": 4
+  }
+}

@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Sauron: passive multi-band RF threat detection with an evidence-ladder verdict"
+abstract: >-
+  Sauron is a passive radio-frequency threat detection toolkit. It analyses
+  recorded IQ data and reports jamming (CW, narrowband, broadband, swept,
+  pulsed) and GPS L1 C/A spoofing indicators on an explicit evidence ladder
+  (S1-S3 for jamming, P1-P3 for spoofing) with a fused, reproducible verdict.
+  The DSP core is pure NumPy; the replay analyser needs no hardware.
+authors:
+  - family-names: Seidegaliev
+    given-names: Toregali
+    # orcid: "https://orcid.org/0009-XXXX-XXXX-XXXX"   # раскомментировать после регистрации ORCID
+version: 0.4.2
+date-released: 2026-11-23
+license: MIT
+keywords:
+  - GNSS
+  - GPS spoofing
+  - jamming detection
+  - RF interference
+  - software-defined radio
+  - signal processing
+  - navigation resilience
+type: software

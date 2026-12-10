@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Local build artefacts of the packaged distribution
+SauronAnalyzer/
+_pip_tmp/
+*.zip
+
+# IQ recordings and generated scenarios (large, not source)
+*.bin
+*.npy
+*.wav
+out/
+*.log

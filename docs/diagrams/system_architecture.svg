@@ -1,0 +1,324 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1640" viewBox="0 0 2200 1640" role="img">
+<defs>
+  <filter id="shadow" x="-8%" y="-8%" width="116%" height="116%">
+    <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.10"/>
+  </filter>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748B"/>
+  </marker>
+  <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#0F766E"/>
+  </marker>
+  <marker id="arrow-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#6D28D9"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="2200" height="1640" rx="0" fill="#F5F7FB" stroke="#F5F7FB" stroke-width="0"/>
+<text x="48" y="48" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="700" fill="#16324F" text-anchor="start">Multi-Band RF Threat Detection System</text>
+<text x="50" y="78" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#5B6785" text-anchor="start">Пассивная архитектура • последовательное сканирование • разделение обнаружения, оценки и подтверждения</text>
+<rect x="1772" y="28" width="175" height="30" rx="12" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.0"/>
+<text x="1859.5" y="47.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#075985" text-anchor="middle">PHASE 1 · ARCHITECTURE</text>
+<circle cx="54" cy="120" r="13" fill="#16324F"/>
+<text x="54" y="124.2" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="78" y="126" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#16324F" text-anchor="start" letter-spacing="0.6">RF-ФРОНТЕНДЫ</text>
+<text x="78" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5B6785" text-anchor="start">только приём; никаких TX-цепей и методов передачи</text>
+<rect x="40" y="150" width="500" height="360" rx="14" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.4" filter="url(#shadow)"/>
+<rect x="40" y="150" width="500" height="7" rx="3.5" fill="#0F766E"/>
+<text x="60" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#14213D" text-anchor="start">Ku-band</text>
+<text x="60" y="204" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0F766E" text-anchor="start">12–18 ГГц</text>
+<text x="60" y="222" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">6 ГГц · 167 плиток × 40 МГц</text>
+<rect x="560" y="150" width="500" height="360" rx="14" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.4" filter="url(#shadow)"/>
+<rect x="560" y="150" width="500" height="7" rx="3.5" fill="#1D4ED8"/>
+<text x="580" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#14213D" text-anchor="start">K-band</text>
+<text x="580" y="204" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1D4ED8" text-anchor="start">18–27 ГГц</text>
+<text x="580" y="222" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">9 ГГц · 250 плиток · 24 ГГц priority</text>
+<rect x="1080" y="150" width="450" height="360" rx="14" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.4" filter="url(#shadow)"/>
+<rect x="1080" y="150" width="450" height="7" rx="3.5" fill="#B45309"/>
+<text x="1100" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#14213D" text-anchor="start">ISM 2.4 GHz</text>
+<text x="1100" y="204" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#B45309" text-anchor="start">2400–2483.5 МГц</text>
+<text x="1100" y="222" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">83.5 МГц · 3 плитки</text>
+<rect x="1550" y="150" width="610" height="360" rx="14" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.4" filter="url(#shadow)"/>
+<rect x="1550" y="150" width="610" height="7" rx="3.5" fill="#6D28D9"/>
+<text x="1570" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#14213D" text-anchor="start">GNSS L-band</text>
+<text x="1570" y="204" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#6D28D9" text-anchor="start">GPS · Galileo · GLONASS · BeiDou</text>
+<text x="1570" y="222" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">8 частотных окон + внешний приёмник</text>
+<rect x="60" y="240" width="460" height="54" rx="9" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="60" y="240" width="5" height="54" rx="2.5" fill="#0F766E"/>
+<text x="75" y="260" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#14213D" text-anchor="start">Антенна 12–18 ГГц</text>
+<text x="75" y="277" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">рупор / широкополосная; горизонтальная и вертикальная поляризация</text>
+<line x1="290.0" y1="294" x2="290.0" y2="310" stroke="#C9D2E3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="60" y="310" width="460" height="54" rx="9" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="60" y="310" width="5" height="54" rx="2.5" fill="#0F766E"/>
+<text x="75" y="330" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#14213D" text-anchor="start">LNA + limiter + BPF</text>
+<text x="75" y="347" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">NF цели &lt; 2 дБ; защита входа; подавление вне полосы</text>
+<line x1="290.0" y1="364" x2="290.0" y2="380" stroke="#C9D2E3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="60" y="380" width="460" height="58" rx="9" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="60" y="380" width="5" height="58" rx="2.5" fill="#0F766E"/>
+<text x="75" y="400" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#14213D" text-anchor="start">Downconverter → IF 3.5 ГГц</text>
+<text x="75" y="417" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">LO 8.5–14.5 ГГц; image 5–11 ГГц вне Ku; gain/ATT</text>
+<line x1="290.0" y1="438" x2="290.0" y2="454" stroke="#C9D2E3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="60" y="454" width="460" height="42" rx="9" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="60" y="454" width="5" height="42" rx="2.5" fill="#0F766E"/>
+<text x="75" y="474" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#14213D" text-anchor="start">SDR RX: 40 МГц IBW · 50 Msps</text>
+<text x="75" y="491" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">проверка LO lock, NF, image rejection</text>
+<rect x="580" y="240" width="460" height="54" rx="9" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="580" y="240" width="5" height="54" rx="2.5" fill="#1D4ED8"/>
+<text x="595" y="260" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#14213D" text-anchor="start">Антенна 18–27 ГГц</text>
+<text x="595" y="277" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">рупор / линзовая; 24 ГГц внутри K, не отдельный диапазон</text>
+<line x1="810.0" y1="294" x2="810.0" y2="310" stroke="#C9D2E3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="580" y="310" width="460" height="58" rx="9" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="580" y="310" width="5" height="58" rx="2.5" fill="#1D4ED8"/>
+<text x="595" y="330" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#14213D" text-anchor="start">LNA + limiter + YIG tracking</text>
+<text x="595" y="347" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">подавление зеркала ≥ 45 дБ; защита от перегрузки</text>
+<line x1="810.0" y1="368" x2="810.0" y2="384" stroke="#C9D2E3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="580" y="384" width="460" height="58" rx="9" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="580" y="384" width="5" height="58" rx="2.5" fill="#1D4ED8"/>
+<text x="595" y="404" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#14213D" text-anchor="start">Downconverter → IF 3.5 ГГц</text>
+<text x="595" y="421" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">LO 14.5–23.5 ГГц; image 11–20 ГГц требует YIG/BPF</text>
+<line x1="810.0" y1="442" x2="810.0" y2="458" stroke="#C9D2E3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="580" y="458" width="460" height="38" rx="9" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="580" y="458" width="5" height="38" rx="2.5" fill="#1D4ED8"/>
+<text x="595" y="478" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#14213D" text-anchor="start">SDR RX: 40 МГц IBW · 50 Msps</text>
+<rect x="842" y="196" width="148" height="24" rx="12" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.0"/>
+<text x="916.0" y="212.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#92400E" text-anchor="middle">24.0–24.25 GHz priority</text>
+<rect x="1100" y="240" width="410" height="54" rx="9" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="1100" y="240" width="5" height="54" rx="2.5" fill="#B45309"/>
+<text x="1115" y="260" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#14213D" text-anchor="start">Антенна 2.4 ГГц</text>
+<text x="1115" y="277" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">omni / направленная; вертикальная поляризация</text>
+<line x1="1305.0" y1="294" x2="1305.0" y2="310" stroke="#C9D2E3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="1100" y="310" width="410" height="58" rx="9" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="1100" y="310" width="5" height="58" rx="2.5" fill="#B45309"/>
+<text x="1115" y="330" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#14213D" text-anchor="start">BPF 2400–2500 + LNA + ATT</text>
+<text x="1115" y="347" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">защита от Wi-Fi перегрузки; step attenuator 0–31 дБ</text>
+<line x1="1305.0" y1="368" x2="1305.0" y2="384" stroke="#C9D2E3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="1100" y="384" width="410" height="58" rx="9" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="1100" y="384" width="5" height="58" rx="2.5" fill="#B45309"/>
+<text x="1115" y="404" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#14213D" text-anchor="start">SDR RX direct</text>
+<text x="1115" y="421" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">40 МГц IBW / 50 Msps; 3 плитки на 83.5 МГц</text>
+<line x1="1305.0" y1="442" x2="1305.0" y2="458" stroke="#C9D2E3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="1100" y="458" width="410" height="38" rx="9" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="1100" y="458" width="5" height="38" rx="2.5" fill="#B45309"/>
+<text x="1115" y="478" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#14213D" text-anchor="start">Калибровка: power / NF / image</text>
+<rect x="1570" y="240" width="570" height="50" rx="9" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="1570" y="240" width="5" height="50" rx="2.5" fill="#6D28D9"/>
+<text x="1585" y="260" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#14213D" text-anchor="start">Активная многодиапазонная антенна</text>
+<text x="1585" y="277" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">L1 / L2 / L5; bias tee 3.3–5 В; limiter</text>
+<line x1="1855.0" y1="290" x2="1855.0" y2="304" stroke="#C9D2E3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="1570" y="304" width="570" height="46" rx="9" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.2" filter="url(#shadow)"/>
+<rect x="1570" y="304" width="5" height="46" rx="2.5" fill="#6D28D9"/>
+<text x="1585" y="324" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#14213D" text-anchor="start">Splitter + DC block</text>
+<text x="1585" y="341" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">один RF-вход → приёмник и SDR-монитор</text>
+<line x1="1855.0" y1="350" x2="1855.0" y2="362" stroke="#C9D2E3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="1570" y="362" width="270" height="96" rx="9" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.0"/>
+<text x="1584" y="382" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#6D28D9" text-anchor="start">Внешний GNSS-приёмник</text>
+<text x="1584" y="399" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#5B6785" text-anchor="start">UBX / NMEA / PPS</text>
+<text x="1584" y="412" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#5B6785" text-anchor="start">PVT, C/N0, SAT, RAWX</text>
+<text x="1584" y="425" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#5B6785" text-anchor="start">не является эталоном истины</text>
+<rect x="1870" y="362" width="270" height="96" rx="9" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.0"/>
+<text x="1884" y="382" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#6D28D9" text-anchor="start">SDR-монитор GNSS</text>
+<text x="1884" y="399" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#5B6785" text-anchor="start">BPF/LNA 1160–1300 МГц</text>
+<text x="1884" y="412" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#5B6785" text-anchor="start">BPF/LNA 1550–1620 МГц</text>
+<text x="1884" y="425" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#5B6785" text-anchor="start">8 окон × 20–40 МГц</text>
+<line x1="1705" y1="458" x2="1705" y2="470" stroke="#C9D2E3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<line x1="2005" y1="458" x2="2005" y2="470" stroke="#C9D2E3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="1570" y="470" width="270" height="34" rx="8" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.4"/>
+<text x="1705" y="491" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#6D28D9" text-anchor="middle">GNSS spoofing detector</text>
+<rect x="1870" y="470" width="270" height="34" rx="8" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.4"/>
+<text x="2005" y="491" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#6D28D9" text-anchor="middle">GNSS jamming detector</text>
+<circle cx="54" cy="552" r="13" fill="#16324F"/>
+<text x="54" y="556.2" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="78" y="558" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#16324F" text-anchor="start" letter-spacing="0.6">SDR-АБСТРАКЦИЯ И ПОДТВЕРЖДЕНИЕ ВОЗМОЖНОСТЕЙ</text>
+<text x="78" y="574" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5B6785" text-anchor="start">заявленная частота ≠ подтверждённое покрытие</text>
+<line x1="1100" y1="510" x2="1100" y2="578" stroke="#94A3B8" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<text x="1110" y="540" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5B6785" text-anchor="start">IQ: 4 RF-тракта</text>
+<rect x="40" y="582" width="690" height="150" rx="14" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.4" filter="url(#shadow)"/>
+<text x="60" y="610" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#14213D" text-anchor="start">SDRDevice (ABC, RX-only)</text>
+<text x="60" y="632" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#5B6785" text-anchor="start">UHD · SoapySDR · HackRF · RTL-SDR · SimulatedSDR</text>
+<text x="60" y="656" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">open() · capabilities() · configure_rx() · read() · health() · close()</text>
+<text x="60" y="673" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">TX-методы отсутствуют по дизайну; TX-потоки не создаются</text>
+<rect x="60" y="700" width="87" height="24" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="1.0"/>
+<text x="103.5" y="716.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#047857" text-anchor="middle">PASSIVE ONLY</text>
+<rect x="750" y="582" width="690" height="150" rx="14" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.4" filter="url(#shadow)"/>
+<text x="770" y="610" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#14213D" text-anchor="start">Capability Registry + Coverage Attestation</text>
+<text x="770" y="632" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">TUNED_UNVERIFIED  →  VERIFIED / PARTIAL / FAILED</text>
+<text x="770" y="649" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">readback LO · noise floor · image rejection · NF · sample rate · LO lock</text>
+<text x="770" y="666" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">attestation = hash(serial, calibration_id, tiles, measurements, valid_until)</text>
+<rect x="770" y="700" width="148" height="24" rx="12" fill="#FEF2F2" stroke="#F87171" stroke-width="1.0"/>
+<text x="844.0" y="716.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#991B1B" text-anchor="middle">center_freq != coverage</text>
+<rect x="1470" y="582" width="690" height="150" rx="14" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.4" filter="url(#shadow)"/>
+<text x="1490" y="610" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#14213D" text-anchor="start">Calibration Manager + Health Monitor</text>
+<text x="1490" y="632" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">профиль на диапазон: gain / NF / image / frequency response</text>
+<text x="1490" y="649" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">LO lock · температура · перегрузка · DC offset · IQ imbalance</text>
+<text x="1490" y="666" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">10 MHz / PPS: общая шкала времени для SDR и GNSS-приёмника</text>
+<rect x="1490" y="700" width="132" height="24" rx="12" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.0"/>
+<text x="1556.0" y="716.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#1E40AF" text-anchor="middle">per-band calibration</text>
+<line x1="1100" y1="732" x2="1100" y2="804" stroke="#94A3B8" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<text x="1110" y="758" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5B6785" text-anchor="start">scan jobs</text>
+<circle cx="54" cy="778" r="13" fill="#16324F"/>
+<text x="54" y="782.2" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="78" y="784" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#16324F" text-anchor="start" letter-spacing="0.6">ЦЕНТРАЛИЗОВАННОЕ УПРАВЛЕНИЕ СКАНИРОВАНИЕМ</text>
+<text x="78" y="800" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5B6785" text-anchor="start">адаптивность без голодания диапазонов</text>
+<rect x="40" y="808" width="2120" height="150" rx="14" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.4" filter="url(#shadow)"/>
+<rect x="62" y="826" width="390" height="112" rx="10" fill="#FAFBFE" stroke="#C9D2E3" stroke-width="1.4"/>
+<rect x="62" y="826" width="5" height="112" rx="2.5" fill="#1D4ED8"/>
+<text x="80" y="850" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#14213D" text-anchor="start">Planner / WFQ</text>
+<text x="80" y="872" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">mandatory + priority</text>
+<text x="80" y="886" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">24 GHz и retry — в очередь</text>
+<text x="80" y="900" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">weighted fair queuing</text>
+<rect x="482" y="826" width="390" height="112" rx="10" fill="#FAFBFE" stroke="#C9D2E3" stroke-width="1.4"/>
+<rect x="482" y="826" width="5" height="112" rx="2.5" fill="#B45309"/>
+<text x="500" y="850" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#14213D" text-anchor="start">Cycle Budget</text>
+<text x="500" y="872" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">цель ≤ 15 с</text>
+<text x="500" y="886" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">retry ≤ 20% цикла</text>
+<text x="500" y="900" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">token bucket</text>
+<rect x="902" y="826" width="390" height="112" rx="10" fill="#FAFBFE" stroke="#C9D2E3" stroke-width="1.4"/>
+<rect x="902" y="826" width="5" height="112" rx="2.5" fill="#0F766E"/>
+<text x="920" y="850" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#14213D" text-anchor="start">Acquisition FSM</text>
+<text x="920" y="872" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">INIT → HEALTH → CONFIG</text>
+<text x="920" y="886" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">→ ATTEST → SCAN → LOOP</text>
+<text x="920" y="900" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">timeout / degrade</text>
+<rect x="1322" y="826" width="390" height="112" rx="10" fill="#FAFBFE" stroke="#C9D2E3" stroke-width="1.4"/>
+<rect x="1322" y="826" width="5" height="112" rx="2.5" fill="#6D28D9"/>
+<text x="1340" y="850" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#14213D" text-anchor="start">DSP Worker Pool</text>
+<text x="1340" y="872" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">FFT / PSD / features</text>
+<text x="1340" y="886" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">bounded queues</text>
+<text x="1340" y="900" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">drop IQ, keep metadata</text>
+<rect x="1742" y="826" width="390" height="112" rx="10" fill="#FAFBFE" stroke="#C9D2E3" stroke-width="1.4"/>
+<rect x="1742" y="826" width="5" height="112" rx="2.5" fill="#15803D"/>
+<text x="1760" y="850" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#14213D" text-anchor="start">Band Journals</text>
+<text x="1760" y="872" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">свой журнал на диапазон</text>
+<text x="1760" y="886" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">JSONL + SQLite</text>
+<text x="1760" y="900" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="400" fill="#5B6785" text-anchor="start">event provenance</text>
+<line x1="452" y1="882" x2="482" y2="882" stroke="#C9D2E3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<line x1="872" y1="882" x2="902" y2="882" stroke="#C9D2E3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<line x1="1292" y1="882" x2="1322" y2="882" stroke="#C9D2E3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<line x1="1712" y1="882" x2="1742" y2="882" stroke="#C9D2E3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<line x1="1100" y1="958" x2="1100" y2="1030" stroke="#94A3B8" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<text x="1110" y="986" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5B6785" text-anchor="start">band pipelines</text>
+<circle cx="54" cy="1004" r="13" fill="#16324F"/>
+<text x="54" y="1008.2" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="78" y="1010" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#16324F" text-anchor="start" letter-spacing="0.6">НЕЗАВИСИМЫЕ ТРАКТЫ ДИАПАЗОНОВ</text>
+<text x="78" y="1026" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5B6785" text-anchor="start">свои FFT, фильтры, пороги, ML-модель и журнал</text>
+<rect x="40" y="1034" width="500" height="250" rx="14" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.4" filter="url(#shadow)"/>
+<rect x="40" y="1034" width="500" height="6" rx="3" fill="#0F766E"/>
+<text x="58" y="1062" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#14213D" text-anchor="start">Ku-band</text>
+<text x="58" y="1080" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#0F766E" text-anchor="start">ku_jamming_v1</text>
+<rect x="58" y="1094" width="464" height="38" rx="8" fill="#FAFBFE" stroke="#C9D2E3" stroke-width="1.4"/>
+<text x="70" y="1118" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#14213D" text-anchor="start">FFT/PSD + фильтры</text>
+<text x="510" y="1118" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5B6785" text-anchor="end">NFFT · window · overlap</text>
+<rect x="58" y="1140" width="464" height="38" rx="8" fill="#FAFBFE" stroke="#C9D2E3" stroke-width="1.4"/>
+<text x="70" y="1164" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#14213D" text-anchor="start">Спектральные признаки</text>
+<text x="510" y="1164" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" font-weight="400" fill="#5B6785" text-anchor="end">CFAR · occupancy · flatness · persistence</text>
+<rect x="58" y="1186" width="227.0" height="44" rx="8" fill="#FFF7ED" stroke="#FED7AA" stroke-width="1.4"/>
+<text x="171.5" y="1204" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#B45309" text-anchor="middle">Ku Jamming</text>
+<text x="171.5" y="1220" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" font-weight="400" fill="#5B6785" text-anchor="middle">порог Pfa свой</text>
+<rect x="295.0" y="1186" width="227.0" height="44" rx="8" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.4"/>
+<text x="408.5" y="1204" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#6D28D9" text-anchor="middle">RF Spoofing Indicator</text>
+<text x="408.5" y="1220" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" font-weight="400" fill="#5B6785" text-anchor="middle">никогда не подтверждает один</text>
+<rect x="58" y="1238" width="263.32" height="34" rx="8" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.4"/>
+<text x="70" y="1260" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#15803D" text-anchor="start">ML-модель диапазона</text>
+<rect x="331.32" y="1238" width="190.68" height="34" rx="8" fill="#F8FAFC" stroke="#C9D2E3" stroke-width="1.4"/>
+<text x="343.32" y="1260" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#5B6785" text-anchor="start">журнал</text>
+<line x1="290.0" y1="1284" x2="290.0" y2="1296" stroke="#94A3B8" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="560" y="1034" width="500" height="250" rx="14" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.4" filter="url(#shadow)"/>
+<rect x="560" y="1034" width="500" height="6" rx="3" fill="#1D4ED8"/>
+<text x="578" y="1062" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#14213D" text-anchor="start">K-band</text>
+<text x="578" y="1080" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#1D4ED8" text-anchor="start">k_jamming_v1 · k24_priority_v1</text>
+<rect x="578" y="1094" width="464" height="38" rx="8" fill="#FAFBFE" stroke="#C9D2E3" stroke-width="1.4"/>
+<text x="590" y="1118" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#14213D" text-anchor="start">FFT/PSD + фильтры</text>
+<text x="1030" y="1118" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5B6785" text-anchor="end">NFFT · window · overlap</text>
+<rect x="578" y="1140" width="464" height="38" rx="8" fill="#FAFBFE" stroke="#C9D2E3" stroke-width="1.4"/>
+<text x="590" y="1164" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#14213D" text-anchor="start">Спектральные признаки</text>
+<text x="1030" y="1164" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" font-weight="400" fill="#5B6785" text-anchor="end">CFAR · occupancy · flatness · persistence</text>
+<rect x="578" y="1186" width="227.0" height="44" rx="8" fill="#FFF7ED" stroke="#FED7AA" stroke-width="1.4"/>
+<text x="691.5" y="1204" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#B45309" text-anchor="middle">K Jamming</text>
+<text x="691.5" y="1220" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" font-weight="400" fill="#5B6785" text-anchor="middle">порог Pfa свой</text>
+<rect x="815.0" y="1186" width="227.0" height="44" rx="8" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.4"/>
+<text x="928.5" y="1204" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#6D28D9" text-anchor="middle">RF Spoofing Indicator</text>
+<text x="928.5" y="1220" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" font-weight="400" fill="#5B6785" text-anchor="middle">никогда не подтверждает один</text>
+<rect x="578" y="1238" width="263.32" height="34" rx="8" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.4"/>
+<text x="590" y="1260" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#15803D" text-anchor="start">ML-модель диапазона</text>
+<rect x="851.3199999999999" y="1238" width="190.68" height="34" rx="8" fill="#F8FAFC" stroke="#C9D2E3" stroke-width="1.4"/>
+<text x="863.3199999999999" y="1260" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#5B6785" text-anchor="start">журнал</text>
+<line x1="810.0" y1="1284" x2="810.0" y2="1296" stroke="#94A3B8" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="1080" y="1034" width="450" height="250" rx="14" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.4" filter="url(#shadow)"/>
+<rect x="1080" y="1034" width="450" height="6" rx="3" fill="#B45309"/>
+<text x="1098" y="1062" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#14213D" text-anchor="start">ISM 2.4 GHz</text>
+<text x="1098" y="1080" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#B45309" text-anchor="start">ism24_jamming_v1</text>
+<rect x="1098" y="1094" width="414" height="38" rx="8" fill="#FAFBFE" stroke="#C9D2E3" stroke-width="1.4"/>
+<text x="1110" y="1118" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#14213D" text-anchor="start">FFT/PSD + фильтры</text>
+<text x="1500" y="1118" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5B6785" text-anchor="end">NFFT · window · overlap</text>
+<rect x="1098" y="1140" width="414" height="38" rx="8" fill="#FAFBFE" stroke="#C9D2E3" stroke-width="1.4"/>
+<text x="1110" y="1164" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#14213D" text-anchor="start">Спектральные признаки</text>
+<text x="1500" y="1164" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" font-weight="400" fill="#5B6785" text-anchor="end">CFAR · occupancy · flatness · persistence</text>
+<rect x="1098" y="1186" width="202.0" height="44" rx="8" fill="#FFF7ED" stroke="#FED7AA" stroke-width="1.4"/>
+<text x="1199.0" y="1204" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#B45309" text-anchor="middle">2.4 Jamming</text>
+<text x="1199.0" y="1220" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" font-weight="400" fill="#5B6785" text-anchor="middle">порог Pfa свой</text>
+<rect x="1310.0" y="1186" width="202.0" height="44" rx="8" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.4"/>
+<text x="1411.0" y="1204" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#6D28D9" text-anchor="middle">RF Spoofing Indicator</text>
+<text x="1411.0" y="1220" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" font-weight="400" fill="#5B6785" text-anchor="middle">никогда не подтверждает один</text>
+<rect x="1098" y="1238" width="234.32" height="34" rx="8" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.4"/>
+<text x="1110" y="1260" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#15803D" text-anchor="start">ML-модель диапазона</text>
+<rect x="1342.32" y="1238" width="169.68" height="34" rx="8" fill="#F8FAFC" stroke="#C9D2E3" stroke-width="1.4"/>
+<text x="1354.32" y="1260" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#5B6785" text-anchor="start">журнал</text>
+<line x1="1305.0" y1="1284" x2="1305.0" y2="1296" stroke="#94A3B8" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="1550" y="1034" width="610" height="250" rx="14" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.4" filter="url(#shadow)"/>
+<rect x="1550" y="1034" width="610" height="6" rx="3" fill="#6D28D9"/>
+<text x="1568" y="1062" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#14213D" text-anchor="start">GNSS L-band</text>
+<text x="1568" y="1080" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#6D28D9" text-anchor="start">gnss_jamming_v1 · gnss_spoofing_v1</text>
+<rect x="1568" y="1094" width="574" height="38" rx="8" fill="#FAFBFE" stroke="#C9D2E3" stroke-width="1.4"/>
+<text x="1580" y="1118" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#14213D" text-anchor="start">FFT/PSD + фильтры</text>
+<text x="2130" y="1118" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5B6785" text-anchor="end">NFFT · window · overlap</text>
+<rect x="1568" y="1140" width="574" height="38" rx="8" fill="#FAFBFE" stroke="#C9D2E3" stroke-width="1.4"/>
+<text x="1580" y="1164" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#14213D" text-anchor="start">Спектральные признаки</text>
+<text x="2130" y="1164" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" font-weight="400" fill="#5B6785" text-anchor="end">CFAR · occupancy · flatness · persistence</text>
+<rect x="1568" y="1186" width="282.0" height="44" rx="8" fill="#FFF7ED" stroke="#FED7AA" stroke-width="1.4"/>
+<text x="1709.0" y="1204" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#B45309" text-anchor="middle">GNSS Jamming</text>
+<text x="1709.0" y="1220" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" font-weight="400" fill="#5B6785" text-anchor="middle">порог Pfa свой</text>
+<rect x="1860.0" y="1186" width="282.0" height="44" rx="8" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.4"/>
+<text x="2001.0" y="1204" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#6D28D9" text-anchor="middle">GNSS Spoofing</text>
+<text x="2001.0" y="1220" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" font-weight="400" fill="#5B6785" text-anchor="middle">никогда не подтверждает один</text>
+<rect x="1568" y="1238" width="327.12" height="34" rx="8" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.4"/>
+<text x="1580" y="1260" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#15803D" text-anchor="start">ML-модель диапазона</text>
+<rect x="1905.12" y="1238" width="236.88" height="34" rx="8" fill="#F8FAFC" stroke="#C9D2E3" stroke-width="1.4"/>
+<text x="1917.12" y="1260" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#5B6785" text-anchor="start">журнал</text>
+<line x1="1855.0" y1="1284" x2="1855.0" y2="1296" stroke="#94A3B8" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<circle cx="54" cy="1310" r="13" fill="#16324F"/>
+<text x="54" y="1314.2" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="78" y="1316" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#16324F" text-anchor="start" letter-spacing="0.6">ОБЪЕДИНЕНИЕ, ХРАНЕНИЕ, ИНТЕРФЕЙС</text>
+<text x="78" y="1332" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5B6785" text-anchor="start">доказательства, а не одиночные измерения</text>
+<rect x="40" y="1340" width="650" height="198" rx="14" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.4" filter="url(#shadow)"/>
+<text x="60" y="1368" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#14213D" text-anchor="start">Fusion Engine</text>
+<text x="60" y="1392" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">группировка evidence по диапазону, времени и типу</text>
+<text x="60" y="1410" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">правила подтверждения: ≥ 2 независимые группы + persistence</text>
+<text x="60" y="1428" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">гистерезис · контр-доказательства · confidence tiers</text>
+<text x="60" y="1446" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">никогда не повышает tier из одного spectral change</text>
+<rect x="60" y="1488" width="115" height="24" rx="12" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.0"/>
+<text x="117.5" y="1504.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#1E40AF" text-anchor="middle">S0 → S4 · P1 → P4</text>
+<rect x="710" y="1340" width="470" height="198" rx="14" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.4" filter="url(#shadow)"/>
+<text x="730" y="1368" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#14213D" text-anchor="start">Event Manager</text>
+<text x="730" y="1392" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">OPEN → ACK → RESOLVED</text>
+<text x="730" y="1410" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">dedup / suppression window</text>
+<text x="730" y="1428" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">operator review для CONFIRMED</text>
+<text x="730" y="1446" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">audit trail и provenance</text>
+<rect x="1200" y="1340" width="450" height="198" rx="14" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.4" filter="url(#shadow)"/>
+<text x="1220" y="1368" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#14213D" text-anchor="start">SQLite (WAL)</text>
+<text x="1220" y="1392" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">scan_cycles · band_scans · detections</text>
+<text x="1220" y="1410" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">evidence · threat_events</text>
+<text x="1220" y="1428" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">gnss_measurements · hardware_health</text>
+<text x="1220" y="1446" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">calibrations · coverage_attestations</text>
+<text x="1220" y="1510" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" font-weight="400" fill="#5B6785" text-anchor="start">IQ-фрагменты: SigMF/NumPy-файлы</text>
+<rect x="1670" y="1340" width="490" height="198" rx="14" fill="#FFFFFF" stroke="#C9D2E3" stroke-width="1.4" filter="url(#shadow)"/>
+<text x="1690" y="1368" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#14213D" text-anchor="start">PyQt6 + PyQtGraph</text>
+<text x="1690" y="1392" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">spectrum + baseline + CFAR threshold</text>
+<text x="1690" y="1410" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">waterfall · band status · coverage</text>
+<text x="1690" y="1428" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">event table с evidence и tier</text>
+<text x="1690" y="1446" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14213D" text-anchor="start">GNSS skyplot · health · simulation</text>
+<line x1="1100" y1="1284" x2="1100" y2="1336" stroke="#94A3B8" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<text x="1110" y="1312" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5B6785" text-anchor="start">evidence</text>
+<text x="60" y="1514" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#6D28D9" text-anchor="start">вход: GNSS PVT / C/N0 / PPS от внешнего приёмника</text>
+<rect x="40" y="1552" width="2120" height="62" rx="12" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.2"/>
+<text x="60" y="1578" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#15803D" text-anchor="start">SIMULATION MODE</text>
+<text x="210" y="1578" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" font-weight="400" fill="#065F46" text-anchor="start">синтетический IQ · scenario player · simulated GNSS receiver · ground truth → те же интерфейсы SDR/GNSS; CI и демо без hardware</text>
+<text x="60" y="1600" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#15803D" text-anchor="start">→ подключается через те же SDRDevice / GNSSReceiver интерфейсы; алгоритмы и пороги не меняются</text>
+</svg>

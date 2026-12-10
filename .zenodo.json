@@ -1,0 +1,21 @@
+{
+  "title": "Sauron: passive multi-band RF threat detection with an evidence-ladder verdict",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Seidegaliev, Toregali"
+    }
+  ],
+  "keywords": [
+    "GNSS",
+    "GPS spoofing",
+    "jamming detection",
+    "RF interference",
+    "software-defined radio",
+    "signal processing",
+    "navigation resilience"
+  ],
+  "description": "<p>Sauron is a passive radio-frequency threat detection toolkit. It analyses recorded IQ data and reports jamming (CW, narrowband, broadband, swept, pulsed) and GPS L1 C/A spoofing indicators on an explicit evidence ladder (S1-S3 for jamming, P1-P3 for spoofing) with a fused, reproducible verdict.</p><p>The DSP core is pure NumPy (Welch PSD, CFAR, spectrogram, C/A-code acquisition and C/N0), so the replay analyser runs without hardware. Synthetic scenario generation ships with ground truth, and the self-test covers nine scenarios.</p><p>The system is receive-only by design: the SDR abstraction contains no transmit methods, which is enforced statically and at start-up.</p>"
+}
