@@ -28,7 +28,19 @@ DEFAULTS = {
     "pulse_max_duty": 0.85,      # выше — не считаем импульсной
     "swept_min_span_frac": 0.15, # мин. размах качания (доля fs)
     "swept_min_r2": 0.90,        # мин. линейность траектории
+    # свип шире полосы записи (виден как периодические вспышки, docs/04 §4.2):
+    "burst_win_us": 1.0,         # окно огибающей мощности, мкс
+    "burst_thresh_db": 10.0,     # "вспышка": мощность окна выше тихой полки на N дБ
+    "chirp_min_coherence": 0.5,  # когерентность оценки скорости ЛЧМ (0..1)
+    "chirp_min_rate_hz_s": 1e9,  # мин. |скорость| свипа (1 кГц/мкс); медленнее — старый путь
+    "env_min_line_db": 20.0,     # линия периодичности огибающей над медианой спектра
+    "env_max_s": 0.5,            # сколько секунд записи брать для огибающей/ЛЧМ
     "nperseg": 4096,
+    # zero-IF приёмники (HackRF, RTL-SDR, ...) дают на 0 Гц DC offset и утечку
+    # гетеродина (LO leakage) — это артефакт приёмника, не помеха (docs/04 §4.3):
+    "dc_remove": True,           # вычитать среднее перед спектральным анализом
+    "dc_exclude_hz": 15e3,       # тоны/узкополосные с пиком в |f| < N Гц не считаем
+                                 # помехой (0 / null — выключить, напр. для low-IF)
 }
 
 
@@ -45,8 +57,13 @@ class JammingDetector:
         evidences: list[Evidence] = []
         metrics: dict = {}
 
-        stats = dsp.iq_stats(x)
+        stats = dsp.iq_stats(x)            # по сырым отсчётам (dc_offset виден)
         metrics["stats"] = stats
+        dc_power = 0.0
+        if self.cfg.get("dc_remove") and len(x):
+            mu = np.mean(x)
+            dc_power = float(np.abs(mu) ** 2)
+            x = x - mu
 
         freqs, psd = dsp.welch_psd(x, fs, nperseg=nperseg)
         psd_db = dsp.db(psd)
@@ -55,6 +72,9 @@ class JammingDetector:
         nf_dbfs = 10 * np.log10(nf * fs)          # интегральная мощность полосы
         metrics["noise_floor_dbfs_hz"] = round(nf_dbfs_hz, 3)
         metrics["noise_floor_dbfs"] = round(nf_dbfs, 3)
+        if dc_power > 0:
+            # мощность вычтенного DC относительно интегральной мощности шума полосы
+            metrics["dc_removed_db"] = round(10 * np.log10(dc_power) - nf_dbfs, 2)
         bin_hz = fs / nperseg
 
         # --- S1: повышенная мощность / широкополосная забивка -----------------
@@ -96,12 +116,21 @@ class JammingDetector:
         else:
             metrics["spectral_deviation_db"] = None
 
+        # --- признаки огибающей: тихая полка, импульсность, периодичность -----
+        env = self._envelope_features(x, fs, metrics)
+
         # --- S3: качающаяся помеха (первой, чтобы подавить ложные narrowband) --
-        swept = self._detect_swept(x, fs, metrics)
+        swept = self._detect_swept_wideband(x, fs, env, metrics)
+        if swept is None:
+            swept = self._detect_swept(x, fs, metrics)
 
         # --- S3: тональные и узкополосные помехи ------------------------------
-        tone_findings = self._detect_tones(psd_db, freqs, nf_dbfs_hz, bin_hz, nf_dbfs)
-        if swept is not None:
+        tone_findings = self._detect_tones(psd_db, freqs, nf_dbfs_hz, bin_hz, nf_dbfs,
+                                           metrics)
+        full_band = swept is not None and swept.freq_hz is None  # быстрый свип по всей полосе
+        if full_band:
+            tone_findings = []  # свип покрывает всю полосу записи
+        elif swept is not None:
             lo = swept.freq_hz - swept.bandwidth_hz / 2
             hi = swept.freq_hz + swept.bandwidth_hz / 2
             tone_findings = [f for f in tone_findings
@@ -116,7 +145,8 @@ class JammingDetector:
             findings.append(pulsed)
 
         # --- S3: широкополосная забивка (elevation + плоский спектр) ----------
-        if elevated:
+        # (не дублируем: свип шире полосы тоже даёт плоский спектр Уэлча)
+        if elevated and not full_band:
             flat = self._flatness(psd_db)
             metrics["spectral_flatness_db"] = round(flat, 3)
             if flat < 3.0:
@@ -141,10 +171,22 @@ class JammingDetector:
                 "freqs": freqs, "psd_db": psd_db}
 
     # ------------------------------------------------------------------ utils
-    def _detect_tones(self, psd_db, freqs, nf_dbfs_hz, bin_hz, nf_dbfs):
-        """Детекция CW/узкополосных по непрерывным участкам спектра над порогом."""
+    def _detect_tones(self, psd_db, freqs, nf_dbfs_hz, bin_hz, nf_dbfs, metrics=None):
+        """Детекция CW/узкополосных по непрерывным участкам спектра над порогом.
+
+        Зона |f| < dc_exclude_hz вокруг 0 Гц исключается: там DC offset и утечка
+        гетеродина zero-IF приёмника. Помеха шире этой зоны всё равно видна по
+        бинам за её пределами.
+        """
         out: list[JammerFinding] = []
         above = psd_db > (nf_dbfs_hz + self.cfg["tone_min_db"])
+        dc_hz = float(self.cfg.get("dc_exclude_hz") or 0.0)
+        if dc_hz > 0:
+            dc_zone = np.abs(freqs) < max(dc_hz, bin_hz)
+            if metrics is not None:
+                metrics["dc_exclude_hz"] = dc_hz
+                metrics["dc_spike_db"] = round(float(np.max(psd_db[dc_zone]) - nf_dbfs_hz), 2)
+            above &= ~dc_zone
         idx = np.where(above)[0]
         if len(idx) == 0:
             return out
@@ -214,6 +256,142 @@ class JammingDetector:
                 details={"sweep_rate_hz_s": round(float(a), 2), "r2": round(r2, 3)},
             )
         return None
+
+    def _envelope_features(self, x, fs, metrics):
+        """Огибающая мощности в окнах ~1 мкс и её статистики.
+
+        Медианная/процентильная полка PSD (Уэлч, окно 4096) усредняет вспышки
+        свипа, который присутствует во всей записи, и "видит" его как полку.
+        Тихая полка во времени — 10-й процентиль мощности коротких окон — берёт
+        промежутки между вспышками.
+        """
+        n_max = int(self.cfg["env_max_s"] * fs)
+        xs = np.asarray(x[:n_max] if n_max > 0 else x)
+        xs = xs - np.mean(xs)                       # DC-offset SDR
+        w = max(4, int(round(fs * self.cfg["burst_win_us"] * 1e-6)))
+        m = len(xs) // w
+        if m < 64:
+            return None
+        pe = np.mean(np.abs(xs[:m * w].reshape(m, w)) ** 2, axis=1)
+        quiet = float(np.percentile(pe, 10.0))
+        mean_p = float(np.mean(pe))
+        on = pe > quiet * 10 ** (self.cfg["burst_thresh_db"] / 10.0)
+        duty = float(np.mean(on))
+        a = np.abs(xs)
+        p50, p90 = np.percentile(a, [50.0, 90.0])
+        amp_ratio = float(p90 / max(p50, 1e-30))     # Рэлей (гаусс. шум): ≈1.82
+        metrics["quiet_floor_dbfs"] = round(10 * np.log10(quiet + 1e-30), 3)
+        metrics["mean_power_dbfs"] = round(10 * np.log10(mean_p + 1e-30), 3)
+        metrics["burst_duty"] = round(duty, 4)
+        metrics["amp_p90_p50"] = round(amp_ratio, 3)
+
+        # периодичность огибающей: линия в спектре |z|^2 и её гармоники
+        P = np.abs(np.fft.rfft(pe - np.mean(pe))) ** 2
+        fe = np.fft.rfftfreq(m, w / fs)
+        lo = max(2, int(np.ceil(20.0 / fe[1])))      # > 20 Гц: без дрейфа АРУ
+        prf = None
+        line_db = 0.0
+        harm = 0
+        if len(P) > lo + 8:
+            med = float(np.median(P[lo:])) + 1e-30
+            k = lo + int(np.argmax(P[lo:]))
+            line_db = float(10 * np.log10(P[k] / med))
+            # грубо: может быть гармоникой — берём наименьшую частоту f0=f/h,
+            # у которой линия тоже сильная
+            k0 = k
+            for h in (2, 3, 4):
+                kk = int(round(k / h))
+                if kk > lo:
+                    j = kk - 2 + int(np.argmax(P[kk - 2:kk + 3]))
+                    if 10 * np.log10(P[j] / med) >= line_db - 10.0:
+                        k0 = j
+            if 1 <= k0 < len(P) - 1:
+                y0, y1, y2 = np.log(P[k0 - 1:k0 + 2] + 1e-30)
+                den = y0 - 2 * y1 + y2
+                delta = 0.5 * (y0 - y2) / den if abs(den) > 1e-12 else 0.0
+                prf = float((k0 + max(-0.5, min(0.5, delta))) * fe[1])
+            else:
+                prf = float(fe[k0])
+            for h in (2, 3):
+                kh = int(round(h * prf / fe[1]))
+                if kh + 2 < len(P):
+                    if 10 * np.log10(np.max(P[kh - 2:kh + 3]) / med) >= self.cfg["env_min_line_db"]:
+                        harm += 1
+            metrics["env_line_db"] = round(line_db, 2)
+            metrics["env_prf_hz"] = round(prf, 2)
+            metrics["env_harmonics"] = harm
+        return {"xs": xs, "w": w, "on": on, "duty": duty, "prf": prf,
+                "line_db": line_db, "harm": harm, "amp_ratio": amp_ratio,
+                "quiet": quiet}
+
+    def _detect_swept_wideband(self, x, fs, env, metrics):
+        """Пилообразный ЛЧМ, качающийся шире полосы записи.
+
+        В полосе fs он виден как периодические вспышки по всей ширине (пролёт
+        полосы за fs/|k|), поэтому траектория пика на спектрограмме не строится.
+        Признаки: (1) скорость ЛЧМ k по 4-му моменту с лагом L — фаза
+        z[n+2L]·z[n]·conj(z[n+L])^2 = 2π·k·L²/fs², не зависит от частоты и
+        наложения (переход +fs/2 -> -fs/2 даёт сдвиг 2π·L ≡ 0); когерентность
+        |Σq|/Σ|q| ≈ 1 для ЛЧМ и ≈ 0 для шума/импульсного шума/тонов с k=0;
+        (2) периодичность огибающей (линия + гармоники) и импульсная статистика.
+        """
+        if env is None:
+            return None
+        xs, w, on = env["xs"], env["w"], env["on"]
+        L = max(2, int(round(fs * 1e-6)))
+        if len(xs) < 4 * L + 16:
+            return None
+        # оцениваем по отсчётам вспышек, если они есть, иначе по всей записи
+        if 0.0 < env["duty"] < 0.98:
+            mask = np.repeat(on, w)
+            mask = np.r_[mask, np.zeros(len(xs) - len(mask), dtype=bool)]
+            sel = mask[:-2 * L]
+        else:
+            sel = np.ones(len(xs) - 2 * L, dtype=bool)
+        q = xs[2 * L:] * xs[:-2 * L] * np.conj(xs[L:-L]) ** 2
+        q = q[sel]
+        if len(q) < 16:
+            return None
+        sq = np.sum(q)
+        coh = float(np.abs(sq) / (np.sum(np.abs(q)) + 1e-30))
+        rate = float(np.angle(sq) * fs * fs / (2 * np.pi * L * L))
+        metrics["chirp_rate_hz_s"] = round(rate, 1)
+        metrics["chirp_coherence"] = round(coh, 3)
+        if coh < self.cfg["chirp_min_coherence"] or abs(rate) < self.cfg["chirp_min_rate_hz_s"]:
+            return None
+        cross_s = fs / abs(rate)                     # время пролёта полосы записи
+        periodic = (env["prf"] is not None and env["line_db"] >= self.cfg["env_min_line_db"]
+                    and env["harm"] >= 1)
+        impulsive = env["amp_ratio"] >= 3.0          # гаусс. шум ≈ 1.8
+        if not (periodic or impulsive):
+            return None
+        details = {
+            "sweep_rate_hz_s": round(rate, 1),
+            "sweep_rate_mhz_per_us": round(rate / 1e12, 4),
+            "chirp_coherence": round(coh, 3),
+            "band_crossing_us": round(cross_s * 1e6, 2),
+            "duty": round(env["duty"], 3),
+            "amp_p90_p50": round(env["amp_ratio"], 2),
+            "quiet_floor_dbfs": metrics.get("quiet_floor_dbfs"),
+            "wider_than_band": False,
+        }
+        span = None
+        if periodic:
+            period = 1.0 / env["prf"]
+            details["period_us"] = round(period * 1e6, 2)
+            details["prf_hz"] = round(env["prf"], 2)
+            details["env_line_db"] = round(env["line_db"], 1)
+            details["env_harmonics"] = env["harm"]
+            # пила: за период частота проходит |k|·T (с учётом обратного хода — оценка сверху)
+            span = abs(rate) * period
+            details["span_est_hz"] = round(span, 0)
+            details["wider_than_band"] = bool(span > fs and cross_s < 0.9 * period)
+        return JammerFinding(
+            type="swept",
+            freq_hz=None,
+            bandwidth_hz=round(span, 2) if span else round(float(fs), 2),
+            details=details,
+        )
 
     def _detect_pulsed(self, x, fs, metrics):
         win = max(64, int(fs * 1e-3))  # окно ~1 мс

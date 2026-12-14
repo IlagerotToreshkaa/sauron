@@ -19,10 +19,16 @@ def analyze(x: np.ndarray, fs: float, meta: dict | None = None,
 
     Возвращает словарь с ключами: assessment, jamming, gnss, plots, verdict_txt, summary_json.
     """
-    meta = meta or {}
+    meta = dict(meta or {})
     cfg = config or {}
     fs = float(fs)
     x = np.asarray(x)
+    # fs мог прийти из --fs, а не из SigMF/sidecar: фиксируем его в meta для отчёта
+    if not meta.get("sample_rate_hz"):
+        meta["sample_rate_hz"] = fs
+    meta["n_samples"] = int(len(x))
+    if fs > 0:
+        meta["duration_s"] = len(x) / fs
 
     jam_det = jamming.JammingDetector(cfg.get("jamming"))
     jam = jam_det.detect(x, fs, baseline_psd=baseline_psd,
@@ -31,7 +37,8 @@ def analyze(x: np.ndarray, fs: float, meta: dict | None = None,
     gnss = None
     if run_gnss:
         gnss_det = GnssDetector(cfg.get("gnss"))
-        gnss = gnss_det.detect(x, fs, f_if)
+        jam_types = {f.type for f in jam.get("findings", [])}
+        gnss = gnss_det.detect(x, fs, f_if, jam_types=jam_types)
 
     assessment = fusion.assess(jam, gnss, fs, meta)
 

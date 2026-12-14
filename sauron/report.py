@@ -105,6 +105,20 @@ def _verdict_text(meta: dict, assessment, jam: dict | None, gnss: dict | None) -
         lines.append(f"  шумовая полка: {m.get('noise_floor_dbfs')} dBFS"
                      + (f" | превышение baseline: {m['elevation_db']} дБ"
                         if m.get("elevation_db") is not None else ""))
+        if m.get("quiet_floor_dbfs") is not None:
+            lines.append(f"  тихая полка (10-й процентиль, окна 1 мкс): "
+                         f"{m['quiet_floor_dbfs']} dBFS | средняя мощность: "
+                         f"{m.get('mean_power_dbfs')} dBFS | |z| p90/p50: "
+                         f"{m.get('amp_p90_p50')}")
+        dcr = m.get("dc_removed_db")
+        if dcr is not None and dcr >= 0.0:
+            lines.append(f"  DC offset приёмника (+{dcr} дБ над шумом полосы) вычтен "
+                         f"до спектрального анализа — не помеха")
+        dcs = m.get("dc_spike_db")
+        if dcs is not None and dcs >= 8.0:
+            lines.append(f"  пик на 0 Гц (+{dcs} дБ над полкой, |f| < "
+                         f"{m.get('dc_exclude_hz', 0)/1e3:.0f} кГц) исключён: DC offset / "
+                         f"утечка гетеродина zero-IF приёмника, не помеха")
         if not findings:
             lines.append("  помехи не обнаружены.")
         for f in findings:
@@ -122,7 +136,18 @@ def _verdict_text(meta: dict, assessment, jam: dict | None, gnss: dict | None) -
                 if bw:
                     extra += f", ширина {bw/1e3:.1f} кГц"
             elif d["type"] == "swept":
-                if d.get("bandwidth_hz"):
+                det = d.get("details", {})
+                if "sweep_rate_mhz_per_us" in det:
+                    extra = f", ЛЧМ {det['sweep_rate_mhz_per_us']:+.3f} МГц/мкс"
+                    if "period_us" in det:
+                        extra += (f", период {det['period_us']:.1f} мкс"
+                                  f" ({det['prf_hz']:.1f} Гц)")
+                    extra += f", доля времени в полосе {det['duty']:.2f}"
+                    if det.get("span_est_hz"):
+                        extra += f", оценка размаха ≈ {det['span_est_hz']/1e6:.1f} МГц"
+                    if det.get("wider_than_band"):
+                        extra += " (шире полосы записи)"
+                elif d.get("bandwidth_hz"):
                     extra = f", размах {d['bandwidth_hz']/1e3:.1f} кГц"
             elif d["type"] == "pulsed":
                 det = d.get("details", {})
@@ -140,8 +165,18 @@ def _verdict_text(meta: dict, assessment, jam: dict | None, gnss: dict | None) -
         lines.append(f"  обнаружено PRN: {n} | "
                      f"разброс Доплера: {gm.get('doppler_spread_hz')} Гц | "
                      f"C/N0 max: {gm.get('cn0_max_db')} дБ-Гц")
+        if gm.get("blanked_fraction"):
+            lines.append(f"  до корреляции бланкировано {gm['blanked_fraction']*100:.1f}% "
+                         f"отсчётов (вспышки помехи)")
+        if gm.get("excised_bins"):
+            lines.append(f"  до корреляции вырезано {gm['excised_bins']} бинов спектра (тоны)")
+        if gm.get("jamming_active"):
+            lines.append(f"  помеха активна: порог захвата C/N0 ≥ {gm.get('cn0_threshold_db')} "
+                         f"дБ-Гц и пик/второй пик ≥ {gm.get('peak_ratio_threshold')}")
         for i in gnss.get("indicators", []):
             lines.append(f"  [!] {i['name']}: {i['detail']}")
+        for i in gm.get("indicators_unconfirmed", []):
+            lines.append(f"  [?] {i['name']} (не подтверждён при помехе): {i['detail']}")
         if not gnss.get("indicators"):
             lines.append("  признаков спуфинга не выявлено."
                          if n > 0 else "  GNSS-сигналы не обнаружены.")

@@ -67,8 +67,20 @@ wideband changes; narrow tones produce only a small mean shift and are caught by
 | `cw` | spectral region above the floor, width ≤ 12 bins | single tone |
 | `narrowband` | region wider than 12 bins | narrowband jamming |
 | `broadband` | elevation + flat spectrum (floor std < 3 dB) | noise barrage |
-| `swept` | ridge on the spectrogram, linear regression `f(t)`, R² ≥ 0.9, span ≥ 15% fs | swept jamming |
+| `swept` | ridge on the spectrogram, linear regression `f(t)`, R² ≥ 0.9, span ≥ 15% fs | swept jamming (slow, inside the band) |
+| `swept` (fast / wider than band) | chirp rate from the lag-L 4th-order product, coherence ≥ 0.5, \|k\| ≥ 1 kHz/µs, plus periodic envelope or impulsive amplitude | sawtooth chirp sweeping across or beyond the recorded band |
 | `pulsed` | power envelope: duty cycle < 0.85, regular edges (σ/μ < 0.4) | pulsed jamming |
+
+**DC / LO leakage of zero-IF receivers (since 0.4.4).** HackRF, RTL-SDR and other
+zero-IF receivers put a DC offset and local-oscillator leakage at 0 Hz: a spike a few
+kHz wide, often more than 8 dB above the noise. It is a receiver artifact, not
+jamming. Before spectral analysis the mean is subtracted (`dc_remove`, on by
+default), and CW/narrowband regions inside `|f| < dc_exclude_hz` (15 kHz by default)
+are not reported. A jammer wider than this zone is still detected from the bins
+outside it. The size of the excluded spike is kept in `dc_spike_db` and noted in the
+report. For low-IF recordings, or to watch a tone exactly at fc, set
+`dc_exclude_hz` to 0. The price of the exclusion is that a pure CW sitting exactly
+on fc (±15 kHz) is not reported.
 
 **Key threshold `tone_min_total_db` (8 dB).** Spectral peaks are classified as
 jamming only if their *integrated* power above the noise is ≥ 8 dB. This rejects the
@@ -79,6 +91,37 @@ signal would trigger dozens of false "CW/narrowband" detections.
 The jamming level used for severity is the integral one (`level_total_db`), not the
 peak bin: all of a tone's energy sits in a single bin, and peak/floor overestimates it
 because of processing gain.
+
+### Swept jammer wider than the recorded band (since 0.4.4)
+
+A sawtooth chirp whose span exceeds `fs` (e.g. 33 MHz at 0.2 MHz/µs, recorded at
+8 MHz) is in the band only for `fs/|k|` (40 µs) of each period (176.8 µs). In the
+recording it shows up as periodic wideband bursts across the whole band. The
+spectrogram ridge does not work here because one STFT column (256 µs) holds a whole
+band crossing. The Welch floor fails too: the jammer is present throughout the
+record, so every PSD bin contains it and the 10th-percentile floor (−21.9 dBFS on a
+real record) already includes the jammer, which hides it from S1/S2/S3.
+
+Features (`jamming.py: _envelope_features`, `_detect_swept_wideband`):
+
+- **Quiet floor in time** — the 10th percentile of power in ~1 µs windows (takes the
+  gaps between bursts; −41 dBFS on the same record), with the burst duty cycle and
+  `|z|` p90/p50 (complex Gaussian noise / Rayleigh ≈ 1.82; impulsive envelope ≫ 3).
+- **Envelope periodicity** — the strongest line of the `|z|²` spectrum (> 20 Hz)
+  ≥ 20 dB above the median, plus at least one harmonic ≥ 20 dB. This gives the
+  period and repetition frequency.
+- **Chirp rate** — 4th-order product with lag `L ≈ 1 µs`:
+  `q[n] = z[n+2L]·z[n]·conj(z[n+L])²`, `arg q = 2π·k·L²/fs²`. It does not depend on
+  the instantaneous frequency, and aliasing across ±fs/2 adds `2π·L ≡ 0`, so it is
+  wrap-safe. The estimate is `k = arg Σq · fs²/(2πL²)` over burst samples;
+  coherence `|Σq|/Σ|q|` is ≈1 for a chirp and ≈0 for noise, pulsed noise and GNSS.
+  A tone has high coherence but `k ≈ 0` and is rejected by `|k| ≥ 1 kHz/µs`; the
+  slow in-band sweep stays on the spectrogram path.
+- Decision: coherence ≥ 0.5, `|k|` ≥ 1 kHz/µs, and (periodic envelope or p90/p50 ≥ 3).
+  The report gives the rate (MHz/µs), period / PRF, the fraction of time in band,
+  and the span estimate `|k|·T`. That estimate is an upper bound, since it includes
+  the flyback. The sweep is flagged as wider than the band when `|k|·T > fs`. A
+  wideband sweep suppresses the duplicate `cw`/`narrowband`/`broadband` findings.
 
 ## 4.4 GNSS detector and spoofing (gnss.py)
 
@@ -117,6 +160,20 @@ A strong signal "leaks" into other PRN channels (cross-correlation of Gold codes
 peak lying more than `cross_corr_guard_db` (10 dB) below the maximum is marked as an
 artifact and is not counted as a detection. Example: spoofing at 8×66 dB-Hz → 24 "false"
 PRNs at 49–51 dB-Hz are filtered out, the 8 real ones remain.
+
+### Acquisition under jamming (since 0.4.4)
+
+- **Peak / second peak** (outside ±1.5 chips) ≥ `min_peak_ratio` (1.5) is required
+  in addition to C/N0. Noise gives 1.0–1.3 and a real 40+ dB-Hz signal gives > 4.
+  At fs = 8 MHz the noise C/N0 estimate is already ≈ 34–37 dB-Hz, so the C/N0
+  threshold alone let 21 false PRNs through on a real jammed record.
+- When the jamming detector confirms a jammer (S3), it is suppressed before
+  correlation: `swept`/`pulsed` → time-domain blanking of ~1 µs windows more than
+  10 dB above the quiet floor; `cw`/`narrowband` → spectral excision of bins more
+  than 10 dB above the median. Thresholds tighten to C/N0 + 3 dB and peak ratio ≥ 2.0.
+- Under confirmed jamming, single P1/P2 indicators (e.g. `doppler_cluster` from
+  false acquisitions) do not count. They are reported as `indicators_unconfirmed`
+  until confirmed by a power indicator (score ≥ 60).
 
 ### Spoofing indicators (P1/P2/P3)
 

@@ -18,9 +18,12 @@ NOISE_SIGMA = 0.02          # -> Pn = 2*sigma^2 = 8e-4 (~ -31 dBFS)
 GNSS_IF = 0.0               # GPS размещается на нулевой ПЧ (комплексная baseband)
 
 SCENARIOS = [
-    "clean", "cw", "narrowband", "broadband", "swept", "pulsed",
-    "gps_authentic", "gps_spoof", "gps_jammed",
+    "clean", "clean_dc", "cw", "narrowband", "broadband", "swept", "pulsed",
+    "gps_authentic", "gps_spoof", "gps_jammed", "gps_swept_wideband",
 ]
+
+# Сценарии со своей частотой дискретизации (если fs не задан явно).
+SCENARIO_FS = {"gps_swept_wideband": 8.0e6}
 
 
 def _noise(n: int, rng) -> np.ndarray:
@@ -57,11 +60,37 @@ def _add_gps(x, t, fs, prns, dopplers, cn0_db, code_phases, rng):
     return x
 
 
-def synthesize(scenario: str, fs: float = DEFAULT_FS, duration: float = 0.2,
+def _sawtooth_sweep_in_band(t, fs, span, rate, amp, f_lo=None, rng=None):
+    """Пилообразный ЛЧМ с размахом `span` (Гц), как его видит приёмник с полосой fs.
+
+    Мгновенная частота f(t) = f_lo + (rate·t mod span); вне полосы приёмника
+    (|f| > 0.5·fs) антиалиасинговый фильтр его гасит — моделируем это гладким
+    окном по мгновенной частоте (пропуск |f| ≤ 0.4·fs, спад до 0.5·fs). Шире fs
+    свип виден как периодические широкополосные вспышки (период span/rate).
+    Синтетика для самопроверки детектора, не для излучения.
+    """
+    if f_lo is None:
+        f_lo = -span / 2
+    t0 = 0.0 if rng is None else rng.uniform(0, span / rate)
+    tau = np.mod(t + t0, span / rate)
+    f_inst = f_lo + rate * tau
+    phase = 2 * np.pi * np.cumsum(f_inst) / fs
+    af = np.abs(f_inst)
+    g = np.clip((0.5 * fs - af) / (0.1 * fs), 0.0, 1.0)
+    g = 0.5 - 0.5 * np.cos(np.pi * g)              # raised-cosine спад
+    return amp * g * np.exp(1j * phase)
+
+
+def synthesize(scenario: str, fs: float | None = None, duration: float = 0.2,
                seed: int = 0) -> tuple[np.ndarray, dict]:
-    """Генерирует сценарий. Возвращает (samples, meta)."""
+    """Генерирует сценарий. Возвращает (samples, meta).
+
+    fs=None -> частота сценария по умолчанию (SCENARIO_FS или DEFAULT_FS).
+    """
     if scenario not in SCENARIOS:
         raise ValueError(f"Неизвестный сценарий '{scenario}'. Доступны: {SCENARIOS}")
+    if fs is None:
+        fs = SCENARIO_FS.get(scenario, DEFAULT_FS)
     rng = np.random.default_rng(seed)
     n = int(fs * duration)
     t = np.arange(n) / fs
@@ -74,6 +103,17 @@ def synthesize(scenario: str, fs: float = DEFAULT_FS, duration: float = 0.2,
 
     if scenario == "clean":
         pass
+
+    elif scenario == "clean_dc":
+        # чистый эфир, но zero-IF приёмник: постоянный DC offset + утечка гетеродина
+        # с фазовым шумом (несущая на ~0 Гц шириной в единицы кГц). Не помеха.
+        dc = 0.05 * np.exp(1j * 0.7)
+        drift = np.cumsum(rng.standard_normal(n))
+        drift = 300.0 * drift / (np.std(drift) + 1e-12)  # дрейф частоты LO ~±300 Гц
+        phase = 2 * np.pi * np.cumsum(150.0 + drift) / fs
+        pn = np.cumsum(rng.standard_normal(n)) * 0.004  # фазовый шум
+        x = x + dc + 0.09 * np.exp(1j * (phase + pn))
+        gt["threats"] = []
 
     elif scenario == "cw":
         x = _add_tone(x, t, 0.3 * fs, 0.08)
@@ -141,6 +181,18 @@ def synthesize(scenario: str, fs: float = DEFAULT_FS, duration: float = 0.2,
         x = _add_gps(x, t, fs, prns, dopplers, cn0, phases, rng)
         x = _add_tone(x, t, 0.1 * fs, 0.1)  # CW вне центра (не путать с DC-offset)
         gt["threats"] = ["gps_authentic", "cw"]
+
+    elif scenario == "gps_swept_wideband":
+        # аутентичный GPS + пилообразный свип 33 МГц, 0.2 МГц/мкс (период 165 мкс),
+        # шире полосы записи (fs = 8 МГц): ~25 дБ над шумом во вспышках
+        prns = [1, 2, 3, 4, 5, 6]
+        dopplers = [-4000, -2000, -500, 1500, 2800, 4000]
+        cn0 = [44, 43, 45, 42, 46, 44]
+        phases = [0, 100, 200, 300, 400, 500]
+        x = _add_gps(x, t, fs, prns, dopplers, cn0, phases, rng)
+        x = x + _sawtooth_sweep_in_band(t, fs, span=33e6, rate=0.2e12, amp=0.35, rng=rng)
+        gt["threats"] = ["gps_authentic", "swept"]
+        gt["sweep"] = {"span_hz": 33e6, "rate_hz_s": 0.2e12, "period_s": 33e6 / 0.2e12}
 
     return x, meta
 

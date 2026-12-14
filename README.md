@@ -45,7 +45,7 @@ python analyzer.py list-scenarios
 python analyzer.py synthesize gps_spoof --out gps_spoof.bin
 python analyzer.py analyze gps_spoof.bin --gps-prns 1 2 3 4 5 6 7 8
 python analyzer.py selfcheck      # C/A code generator check
-python analyzer.py self-test      # 9 scenarios against ground truth
+python analyzer.py self-test      # 11 scenarios against ground truth
 ```
 
 By default `analyze` searches all 32 PRNs; for speed pass `--gps-prns 1..8`. `synthesize` writes a sidecar JSON next to the IQ file (fs, dtype, ground truth), and `analyze` picks it up automatically, so `--fs` / `--dtype` can be omitted.

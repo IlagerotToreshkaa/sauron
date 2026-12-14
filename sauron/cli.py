@@ -39,7 +39,8 @@ def _build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("synthesize", help="сгенерировать синтетический IQ")
     s.add_argument("scenario", choices=synthesize.SCENARIOS)
-    s.add_argument("--fs", type=float, default=synthesize.DEFAULT_FS)
+    s.add_argument("--fs", type=float, default=None,
+                   help="частота дискретизации, Гц (default: своя для сценария)")
     s.add_argument("--duration", type=float, default=0.2)
     s.add_argument("--seed", type=int, default=0)
     s.add_argument("--out", default="scenario.bin", help="выходной IQ-файл")
@@ -156,10 +157,9 @@ def cmd_self_test(args):
     prns = list(range(1, 9))
     for scenario in synthesize.SCENARIOS:
         is_gps = scenario.startswith("gps_")
-        x, meta = synthesize.synthesize(scenario, fs=synthesize.DEFAULT_FS,
-                                        duration=0.2, seed=0)
+        x, meta = synthesize.synthesize(scenario, duration=0.2, seed=0)
         cfg = {"gnss": {"prns": prns, "ms": 20}} if is_gps else {}
-        res = pipeline.analyze(x, synthesize.DEFAULT_FS, meta, config=cfg,
+        res = pipeline.analyze(x, meta["sample_rate_hz"], meta, config=cfg,
                                run_gnss=is_gps, f_if=synthesize.GNSS_IF,
                                make_plots=False)
         ok, note = _check(scenario, res)
@@ -187,8 +187,10 @@ def _check(scenario, res):
         extra = sorted(jtypes - {p})
         return (p in jtypes, f"jamming={sorted(jtypes)}" + (f" (extra: {extra})" if extra else ""))
 
-    if scenario == "clean":
-        return (len(jtypes) == 0, f"jamming={sorted(jtypes)}")
+    if scenario in ("clean", "clean_dc"):
+        return (len(jtypes) == 0 and a.verdict == "CLEAR",
+                f"jamming={sorted(jtypes)}, dc_spike="
+                f"{jam['metrics'].get('dc_spike_db')} дБ")
 
     if scenario == "gps_authentic":
         n = gnss["metrics"]["n_detected"]
@@ -205,6 +207,17 @@ def _check(scenario, res):
         spoof = "GNSS_SPOOFING" in a.verdict or bool(gnss["indicators"])
         return ("cw" in jtypes and n >= 3 and not spoof,
                 f"jamming={sorted(jtypes)}, PRN={n}, spoof={spoof}")
+
+    if scenario == "gps_swept_wideband":
+        n = gnss["metrics"]["n_detected"]
+        spoof = "SPOOF" in a.verdict or bool(gnss["indicators"])
+        sw = next((f for f in jam["findings"] if f.type == "swept"), None)
+        det = sw.details if sw is not None else {}
+        rate_ok = abs(det.get("sweep_rate_mhz_per_us", 0) - 0.2) < 0.02
+        per_ok = abs(det.get("period_us", 0) - 165.0) < 3.0
+        return (sw is not None and rate_ok and per_ok and not spoof and n >= 3,
+                f"jamming={sorted(jtypes)}, rate={det.get('sweep_rate_mhz_per_us')} МГц/мкс, "
+                f"T={det.get('period_us')} мкс, PRN={n}, spoof={spoof}")
     return (False, "unknown")
 
 
