@@ -46,7 +46,7 @@ python analyzer.py list-scenarios
 python analyzer.py synthesize gps_spoof --out gps_spoof.bin
 python analyzer.py analyze gps_spoof.bin --gps-prns 1 2 3 4 5 6 7 8
 python analyzer.py selfcheck      # проверка генератора C/A-кода
-python analyzer.py self-test      # 9 сценариев против ground truth
+python analyzer.py self-test      # 10 сценариев против ground truth
 ```
 
 `analyze` по умолчанию ищет все 32 PRN; для скорости укажите `--gps-prns 1..8`.

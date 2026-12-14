@@ -66,6 +66,17 @@ def assess(jam: dict | None, gnss: dict | None, fs: float,
                 "score": score,
                 "indicators": indicators,
             }
+        elif gnss.get("metrics", {}).get("indicators_unconfirmed"):
+            spoofing = {
+                "detected": False,
+                "level": "none",
+                "score": score,
+                "unconfirmed_indicators": gnss["metrics"]["indicators_unconfirmed"],
+                "note": "признаки подмены при активной помехе не подтверждены",
+            }
+            names = ", ".join(i["name"] for i in gnss["metrics"]["indicators_unconfirmed"])
+            notes.append(f"при активной помехе признаки подмены не засчитаны без "
+                         f"подтверждения ({names}): ложные захваты от помехи")
         elif gnss.get("metrics", {}).get("n_detected", 0) > 0:
             spoofing = {
                 "detected": False,

@@ -9,6 +9,12 @@
     "pulse_max_duty": 0.85,
     "swept_min_span_frac": 0.15,
     "swept_min_r2": 0.9,
+    "burst_win_us": 1.0,
+    "burst_thresh_db": 10.0,
+    "chirp_min_coherence": 0.5,
+    "chirp_min_rate_hz_s": 1e9,
+    "env_min_line_db": 20.0,
+    "env_max_s": 0.5,
     "nperseg": 4096
   },
   "gnss": {
@@ -22,6 +28,12 @@
     "cn0_high_db": 60.0,
     "cluster_hz": 50.0,
     "min_cluster_prns": 3,
-    "many_strong": 4
+    "many_strong": 4,
+    "min_peak_ratio": 1.5,
+    "jammed_min_peak_ratio": 2.0,
+    "jammed_cn0_margin_db": 3.0,
+    "excise_tones_db": 10.0,
+    "blank_bursts_db": 10.0,
+    "blank_max_frac": 0.6
   }
 }

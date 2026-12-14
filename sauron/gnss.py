@@ -110,6 +110,22 @@ def _cn0_from_accum(accum: np.ndarray, pk: int, fs: float) -> float:
     return float(10 * np.log10(cn0_lin + 1e-30))
 
 
+def _peak_ratio(accum: np.ndarray, pk: int, guard: int) -> float:
+    """Отношение главного пика корреляции ко второму (вне ±guard отсчётов).
+
+    Для чистого шума главный и второй пик почти равны (≈1.0–1.2); настоящий
+    сигнал даёт заметно больший разрыв. Проверка устойчива к импульсной помехе,
+    которая искажает оценку шумовой полки в C/N0.
+    """
+    n = len(accum)
+    mask = np.ones(n, dtype=bool)
+    idx = np.arange(pk - guard, pk + guard + 1) % n  # фаза кода циклическая
+    mask[idx] = False
+    off = accum[mask]
+    second = float(np.max(off)) if off.size else 0.0
+    return float(accum[pk]) / max(second, 1e-30)
+
+
 class GnssDetector:
     def __init__(self, config: dict | None = None):
         self.cfg = {
@@ -125,6 +141,15 @@ class GnssDetector:
             "many_strong": 4,         # сколько сильных PRN одновременно
             "strong_cn0_db": 55.0,    # порог "сильного" PRN для many_strong
             "cross_corr_guard_db": 10.0,  # ниже max на N дБ -> кросс-корреляция, не сигнал
+            "min_peak_ratio": 1.5,    # главный/второй пик корреляции (шум даёт ≈1.0–1.3)
+            # строже при активной помехе (docs/04 §4.4):
+            "jammed_min_peak_ratio": 2.0,
+            "jammed_cn0_margin_db": 3.0,
+            # подавление помех до корреляции (пассивная обработка записи):
+            "excise_tones_db": 10.0,  # бины спектра выше медианы на N дБ обнуляются (CW/узкополос.)
+            "blank_bursts_db": 10.0,  # отсчёты, где мощность (окно 1 мкс) выше 10-го
+                                      # процентиля на N дБ, обнуляются (свип/импульсы)
+            "blank_max_frac": 0.6,    # больше — бланкирование не применяем
         }
         self.cfg.update(config or {})
         self._codes = {p: generate_ca_code(p) for p in self.cfg["prns"]}
@@ -178,20 +203,84 @@ class GnssDetector:
                 best_v, best_fd, best_pk, best_accum = v, float(fd), pk, accum
         return best_fd, best_pk, best_accum
 
+    # ------------------------------------------------------ interference mitigation
+    def _mitigate(self, x: np.ndarray, fs: float, metrics: dict,
+                  jam_types: set) -> np.ndarray:
+        """Подавление помех перед корреляцией (только для подтверждённых типов).
+
+        swept/pulsed -> временное бланкирование вспышек; cw/narrowband -> вырезание
+        бинов спектра. Аутентичный C/A ниже шума и порогов не превышает. Это
+        обработка записи, а не излучение.
+        """
+        x = np.asarray(x, dtype=np.complex128).copy()
+        n = len(x)
+        # 1) временное бланкирование импульсной/свип-помехи
+        thr_db = self.cfg.get("blank_bursts_db")
+        blank_frac = 0.0
+        if thr_db is not None and n >= 64 and jam_types & {"swept", "pulsed"}:
+            w = max(4, int(round(fs * 1e-6)))
+            m = n // w
+            pe = np.mean(np.abs(x[:m * w].reshape(m, w)) ** 2, axis=1)
+            floor = float(np.percentile(pe, 10.0))
+            on = pe > floor * 10 ** (thr_db / 10.0)
+            # расширяем на соседние окна (фронты вспышки)
+            on = on | np.r_[on[1:], False] | np.r_[False, on[:-1]]
+            frac = float(np.mean(on))
+            if 0.0 < frac <= self.cfg["blank_max_frac"]:
+                mask = np.repeat(on, w)
+                x[:m * w][mask] = 0.0
+                blank_frac = frac
+        metrics["blanked_fraction"] = round(blank_frac, 4)
+        # 2) частотное вырезание узкополосных помех (по 1-мс блокам)
+        ex_db = self.cfg.get("excise_tones_db")
+        n_excised = 0
+        n_ms = int(round(fs * MS))
+        if ex_db is not None and n >= n_ms and jam_types & {"cw", "narrowband"}:
+            k = n // n_ms
+            X = np.fft.fft(x[:k * n_ms].reshape(k, n_ms), axis=1)
+            psd = np.mean(np.abs(X) ** 2, axis=0)
+            med = float(np.median(psd))
+            bad = psd > med * 10 ** (ex_db / 10.0)
+            bad = bad | np.roll(bad, 1) | np.roll(bad, -1)
+            n_excised = int(np.sum(bad))
+            if 0 < n_excised <= max(8, n_ms // 50):
+                X[:, bad] = 0.0
+                x[:k * n_ms] = np.fft.ifft(X, axis=1).reshape(-1)
+            else:
+                n_excised = 0
+        metrics["excised_bins"] = n_excised
+        return x
+
     # ------------------------------------------------------------------ detect
-    def detect(self, x: np.ndarray, fs: float, f_if: float) -> dict:
+    def detect(self, x: np.ndarray, fs: float, f_if: float,
+               jam_types: set | list | None = None) -> dict:
+        """Аквизиция и анализ признаков спуфинга.
+
+        jam_types — типы подтверждённых (S3) помех от детектора РЭБ. Если помеха
+        есть: она подавляется до корреляции, порог захвата строже, а одиночные
+        признаки P1/P2 не засчитываются без подтверждения (docs/04 §4.4).
+        """
+        jam_types = set(jam_types or ())
+        jamming_active = bool(jam_types)
         x = np.asarray(x)
+        n_ms = int(round(fs * MS))
+        metrics = {"acquisition": [], "jamming_active": bool(jamming_active)}
+        x = self._mitigate(x[:n_ms * int(self.cfg["ms"])], fs, metrics, jam_types)
         coarse = self._coarse(x, fs, f_if)
         detections: list[GnssDetection] = []
-        metrics = {"acquisition": []}
-        n_ms = int(round(fs * MS))
         min_det = self.cfg["cn0_min_detect"]
+        min_ratio = self.cfg["min_peak_ratio"]
+        if jamming_active:
+            min_det += self.cfg["jammed_cn0_margin_db"]
+            min_ratio = max(min_ratio, self.cfg["jammed_min_peak_ratio"])
+        metrics["cn0_threshold_db"] = round(min_det, 2)
+        metrics["peak_ratio_threshold"] = round(min_ratio, 3)
 
         for prn in self.cfg["prns"]:
             v, fd_c, pk_c, accum_c = coarse[prn]
             cn0_c = _cn0_from_accum(accum_c, pk_c, fs) if accum_c is not None else -999.0
             refined = False
-            if cn0_c >= min_det - 6.0:  # перспективный — уточняем
+            if cn0_c >= self.cfg["cn0_min_detect"] - 6.0:  # перспективный — уточняем
                 fd, pk, accum = self._fine(x, fs, f_if, self._codes[prn], fd_c)
                 refined = True
             else:
@@ -200,12 +289,14 @@ class GnssDetector:
             cn0 = _cn0_from_accum(accum, pk, fs)
             code_phase = _parabolic_interp(accum, pk)
             code_phase_chips = code_phase / (n_ms / CODE_LEN)
+            ratio = _peak_ratio(accum, pk, max(2, int(round(1.5 * n_ms / CODE_LEN))))
             metrics["acquisition"].append({
                 "prn": prn, "doppler_hz": round(fd, 2), "cn0_db": round(cn0, 2),
+                "peak_ratio": round(ratio, 3),
                 "code_phase_chips": round(code_phase_chips, 2), "peak": round(peak, 2),
                 "refined": refined,
             })
-            if cn0 >= min_det:
+            if cn0 >= min_det and ratio >= min_ratio:
                 detections.append(GnssDetection(
                     prn=prn, doppler_hz=fd, cn0_db=cn0,
                     code_phase_chips=code_phase_chips, correlation_peak=peak))
@@ -218,10 +309,11 @@ class GnssDetector:
             metrics["n_crosscorr_suspect"] = len(detections) - len(primary)
             detections = primary
 
-        spoof = self._spoofing_analysis(detections, metrics)
+        spoof = self._spoofing_analysis(detections, metrics, jamming_active)
         return {"detections": detections, "metrics": metrics, **spoof}
 
-    def _spoofing_analysis(self, dets: list[GnssDetection], metrics: dict) -> dict:
+    def _spoofing_analysis(self, dets: list[GnssDetection], metrics: dict,
+                           jamming_active: bool = False) -> dict:
         indicators = []
         evidences: list[Evidence] = []
         n = len(dets)
@@ -273,6 +365,14 @@ class GnssDetector:
         metrics["authentic_like"] = bool(n >= 3 and spread > 300.0)
 
         score = min(100.0, score)
+        # При активной помехе одиночный признак (напр. doppler_cluster из ложных
+        # захватов) не подтверждает подмену: нужен кластер Доплера + признак
+        # мощности (high_cn0/many_strong), т.е. score >= 60.
+        if jamming_active and indicators and score < 60:
+            metrics["indicators_unconfirmed"] = indicators
+            metrics["spoof_score_unconfirmed"] = round(score, 1)
+            indicators = []
+            score = 0.0
         metrics["spoof_score"] = round(score, 1)
         metrics["indicators"] = indicators
 

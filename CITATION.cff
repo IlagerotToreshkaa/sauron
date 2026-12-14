@@ -11,7 +11,7 @@ authors:
   - family-names: Seidegaliev
     given-names: Toregali
     # orcid: "https://orcid.org/0009-XXXX-XXXX-XXXX"   # раскомментировать после регистрации ORCID
-version: 0.4.3
+version: 0.4.4
 date-released: 2026-11-23
 license: MIT
 keywords:
