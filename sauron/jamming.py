@@ -36,6 +36,11 @@ DEFAULTS = {
     "env_min_line_db": 20.0,     # линия периодичности огибающей над медианой спектра
     "env_max_s": 0.5,            # сколько секунд записи брать для огибающей/ЛЧМ
     "nperseg": 4096,
+    # zero-IF приёмники (HackRF, RTL-SDR, ...) дают на 0 Гц DC offset и утечку
+    # гетеродина (LO leakage) — это артефакт приёмника, не помеха (docs/04 §4.3):
+    "dc_remove": True,           # вычитать среднее перед спектральным анализом
+    "dc_exclude_hz": 15e3,       # тоны/узкополосные с пиком в |f| < N Гц не считаем
+                                 # помехой (0 / null — выключить, напр. для low-IF)
 }
 
 
@@ -52,8 +57,13 @@ class JammingDetector:
         evidences: list[Evidence] = []
         metrics: dict = {}
 
-        stats = dsp.iq_stats(x)
+        stats = dsp.iq_stats(x)            # по сырым отсчётам (dc_offset виден)
         metrics["stats"] = stats
+        dc_power = 0.0
+        if self.cfg.get("dc_remove") and len(x):
+            mu = np.mean(x)
+            dc_power = float(np.abs(mu) ** 2)
+            x = x - mu
 
         freqs, psd = dsp.welch_psd(x, fs, nperseg=nperseg)
         psd_db = dsp.db(psd)
@@ -62,6 +72,9 @@ class JammingDetector:
         nf_dbfs = 10 * np.log10(nf * fs)          # интегральная мощность полосы
         metrics["noise_floor_dbfs_hz"] = round(nf_dbfs_hz, 3)
         metrics["noise_floor_dbfs"] = round(nf_dbfs, 3)
+        if dc_power > 0:
+            # мощность вычтенного DC относительно интегральной мощности шума полосы
+            metrics["dc_removed_db"] = round(10 * np.log10(dc_power) - nf_dbfs, 2)
         bin_hz = fs / nperseg
 
         # --- S1: повышенная мощность / широкополосная забивка -----------------
@@ -112,7 +125,8 @@ class JammingDetector:
             swept = self._detect_swept(x, fs, metrics)
 
         # --- S3: тональные и узкополосные помехи ------------------------------
-        tone_findings = self._detect_tones(psd_db, freqs, nf_dbfs_hz, bin_hz, nf_dbfs)
+        tone_findings = self._detect_tones(psd_db, freqs, nf_dbfs_hz, bin_hz, nf_dbfs,
+                                           metrics)
         full_band = swept is not None and swept.freq_hz is None  # быстрый свип по всей полосе
         if full_band:
             tone_findings = []  # свип покрывает всю полосу записи
@@ -157,10 +171,22 @@ class JammingDetector:
                 "freqs": freqs, "psd_db": psd_db}
 
     # ------------------------------------------------------------------ utils
-    def _detect_tones(self, psd_db, freqs, nf_dbfs_hz, bin_hz, nf_dbfs):
-        """Детекция CW/узкополосных по непрерывным участкам спектра над порогом."""
+    def _detect_tones(self, psd_db, freqs, nf_dbfs_hz, bin_hz, nf_dbfs, metrics=None):
+        """Детекция CW/узкополосных по непрерывным участкам спектра над порогом.
+
+        Зона |f| < dc_exclude_hz вокруг 0 Гц исключается: там DC offset и утечка
+        гетеродина zero-IF приёмника. Помеха шире этой зоны всё равно видна по
+        бинам за её пределами.
+        """
         out: list[JammerFinding] = []
         above = psd_db > (nf_dbfs_hz + self.cfg["tone_min_db"])
+        dc_hz = float(self.cfg.get("dc_exclude_hz") or 0.0)
+        if dc_hz > 0:
+            dc_zone = np.abs(freqs) < max(dc_hz, bin_hz)
+            if metrics is not None:
+                metrics["dc_exclude_hz"] = dc_hz
+                metrics["dc_spike_db"] = round(float(np.max(psd_db[dc_zone]) - nf_dbfs_hz), 2)
+            above &= ~dc_zone
         idx = np.where(above)[0]
         if len(idx) == 0:
             return out

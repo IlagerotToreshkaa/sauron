@@ -187,8 +187,10 @@ def _check(scenario, res):
         extra = sorted(jtypes - {p})
         return (p in jtypes, f"jamming={sorted(jtypes)}" + (f" (extra: {extra})" if extra else ""))
 
-    if scenario == "clean":
-        return (len(jtypes) == 0, f"jamming={sorted(jtypes)}")
+    if scenario in ("clean", "clean_dc"):
+        return (len(jtypes) == 0 and a.verdict == "CLEAR",
+                f"jamming={sorted(jtypes)}, dc_spike="
+                f"{jam['metrics'].get('dc_spike_db')} дБ")
 
     if scenario == "gps_authentic":
         n = gnss["metrics"]["n_detected"]

@@ -110,6 +110,15 @@ def _verdict_text(meta: dict, assessment, jam: dict | None, gnss: dict | None) -
                          f"{m['quiet_floor_dbfs']} dBFS | средняя мощность: "
                          f"{m.get('mean_power_dbfs')} dBFS | |z| p90/p50: "
                          f"{m.get('amp_p90_p50')}")
+        dcr = m.get("dc_removed_db")
+        if dcr is not None and dcr >= 0.0:
+            lines.append(f"  DC offset приёмника (+{dcr} дБ над шумом полосы) вычтен "
+                         f"до спектрального анализа — не помеха")
+        dcs = m.get("dc_spike_db")
+        if dcs is not None and dcs >= 8.0:
+            lines.append(f"  пик на 0 Гц (+{dcs} дБ над полкой, |f| < "
+                         f"{m.get('dc_exclude_hz', 0)/1e3:.0f} кГц) исключён: DC offset / "
+                         f"утечка гетеродина zero-IF приёмника, не помеха")
         if not findings:
             lines.append("  помехи не обнаружены.")
         for f in findings:

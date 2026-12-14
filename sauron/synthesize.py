@@ -18,7 +18,7 @@ NOISE_SIGMA = 0.02          # -> Pn = 2*sigma^2 = 8e-4 (~ -31 dBFS)
 GNSS_IF = 0.0               # GPS размещается на нулевой ПЧ (комплексная baseband)
 
 SCENARIOS = [
-    "clean", "cw", "narrowband", "broadband", "swept", "pulsed",
+    "clean", "clean_dc", "cw", "narrowband", "broadband", "swept", "pulsed",
     "gps_authentic", "gps_spoof", "gps_jammed", "gps_swept_wideband",
 ]
 
@@ -103,6 +103,17 @@ def synthesize(scenario: str, fs: float | None = None, duration: float = 0.2,
 
     if scenario == "clean":
         pass
+
+    elif scenario == "clean_dc":
+        # чистый эфир, но zero-IF приёмник: постоянный DC offset + утечка гетеродина
+        # с фазовым шумом (несущая на ~0 Гц шириной в единицы кГц). Не помеха.
+        dc = 0.05 * np.exp(1j * 0.7)
+        drift = np.cumsum(rng.standard_normal(n))
+        drift = 300.0 * drift / (np.std(drift) + 1e-12)  # дрейф частоты LO ~±300 Гц
+        phase = 2 * np.pi * np.cumsum(150.0 + drift) / fs
+        pn = np.cumsum(rng.standard_normal(n)) * 0.004  # фазовый шум
+        x = x + dc + 0.09 * np.exp(1j * (phase + pn))
+        gt["threats"] = []
 
     elif scenario == "cw":
         x = _add_tone(x, t, 0.3 * fs, 0.08)

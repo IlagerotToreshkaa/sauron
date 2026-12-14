@@ -71,6 +71,17 @@ wideband changes; narrow tones produce only a small mean shift and are caught by
 | `swept` (fast / wider than band) | chirp rate from the lag-L 4th-order product, coherence ≥ 0.5, \|k\| ≥ 1 kHz/µs, plus periodic envelope or impulsive amplitude | sawtooth chirp sweeping across or beyond the recorded band |
 | `pulsed` | power envelope: duty cycle < 0.85, regular edges (σ/μ < 0.4) | pulsed jamming |
 
+**DC / LO leakage of zero-IF receivers (since 0.4.4).** HackRF, RTL-SDR and other
+zero-IF receivers put a DC offset and local-oscillator leakage at 0 Hz: a spike a few
+kHz wide, often more than 8 dB above the noise. It is a receiver artifact, not
+jamming. Before spectral analysis the mean is subtracted (`dc_remove`, on by
+default), and CW/narrowband regions inside `|f| < dc_exclude_hz` (15 kHz by default)
+are not reported. A jammer wider than this zone is still detected from the bins
+outside it. The size of the excluded spike is kept in `dc_spike_db` and noted in the
+report. For low-IF recordings, or to watch a tone exactly at fc, set
+`dc_exclude_hz` to 0. The price of the exclusion is that a pure CW sitting exactly
+on fc (±15 kHz) is not reported.
+
 **Key threshold `tone_min_total_db` (8 dB).** Spectral peaks are classified as
 jamming only if their *integrated* power above the noise is ≥ 8 dB. This rejects the
 comb of GPS spectral lines (the C/A code repeats every 1 ms and produces lines spaced

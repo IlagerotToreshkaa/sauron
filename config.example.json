@@ -15,7 +15,9 @@
     "chirp_min_rate_hz_s": 1e9,
     "env_min_line_db": 20.0,
     "env_max_s": 0.5,
-    "nperseg": 4096
+    "nperseg": 4096,
+    "dc_remove": true,
+    "dc_exclude_hz": 15000.0
   },
   "gnss": {
     "prns": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
